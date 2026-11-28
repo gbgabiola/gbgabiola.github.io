@@ -1,0 +1,39 @@
+---
+import { site } from '@/config/site';
+
+const year = new Date().getUTCFullYear();
+const linkClass =
+  'inline-flex min-h-6 items-center gap-[0.22em] text-ink no-underline hover:text-accent hover:underline focus-visible:text-accent focus-visible:underline';
+const githubUrl = `https://github.com/${site.brand}`;
+---
+
+<footer class="border-0 border-t border-solid border-line bg-surface text-[0.8rem] text-muted">
+  <div class="mx-auto flex max-w-(--container) flex-wrap items-center justify-between gap-x-3 gap-y-1 px-(--gutter) py-[0.65rem] [@media(max-height:600px)]:py-[0.45rem]">
+    <p class="m-0">
+      © {site.establishedYear}–{year}{' '}
+      <a
+        class="font-[650] text-ink no-underline hover:text-accent hover:underline focus-visible:text-accent focus-visible:underline"
+        href="/"
+      >
+        {site.brand}
+      </a>
+    </p>
+    <nav
+      aria-label="Footer"
+      class="flex items-center gap-[clamp(0.65rem,2vw,1.25rem)]"
+    >
+      <a href={githubUrl} class={linkClass}>
+        GitHub{' '}
+        <span aria-hidden="true" class="text-accent">
+          ↗
+        </span>
+      </a>
+      <a href="/blog" class={linkClass}>
+        Articles
+      </a>
+      <a href="/contact" class={linkClass}>
+        Get in touch
+      </a>
+    </nav>
+  </div>
+</footer>

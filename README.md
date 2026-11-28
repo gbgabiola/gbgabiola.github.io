@@ -4,13 +4,12 @@
 
 [View portfolio](https://gbgabiola.vercel.app)
 
-Built with Next.js, React, TypeScript, CSS Modules, and next-themes.
-The theme follows the system preference until the visitor selects a theme.
-Manual choices persist across visits.
+Static portfolio and Markdown blog built with Astro, TypeScript, and Tailwind CSS.
+The theme follows system preferences and remembers manual choices.
 
 ## Development
 
-Use the Node version in `.nvmrc` and npm.
+Use the Node version in `.nvmrc`.
 
 ```sh
 nvm use
@@ -28,47 +27,67 @@ npm run build
 ```
 
 Run `npm start`, then `npm run test:smoke` in another terminal.
-Stop the server before running browser tests.
+Stop the server before running browser tests:
 
 ```sh
 npx playwright install --with-deps chromium webkit
 npm run test:browser
 ```
 
+For Lighthouse, run `npm run build` and `npm start`, then audit
+`http://127.0.0.1:3000`. The development server includes debugging tools and
+unminified assets, so its results do not represent production performance.
+
 ## Content
 
-- `src/content/profile.ts` contains contact details and résumé links.
-- `src/content/about.ts` contains experience and skills.
-- `src/content/projects.ts` contains featured projects.
-- `src/config/site.ts` contains site metadata and navigation.
+Profile, experience, and featured projects live in `src/content/`.
+Site metadata and navigation live in `src/config/site.ts`.
 
-Keep résumé files publicly readable and check downloads while signed out.
+Add posts as lowercase, hyphen-separated Markdown filenames in `src/content/blog/`.
+Include frontmatter:
 
-## Blog
+```yaml
+---
+title: "Article title"
+date: "2026-12-05"
+summary: "A short description."
+tags: ["git"]
+---
+```
 
-1. Add a Markdown file in `src/content/blog/`.
-2. Add its matching slug, title, ISO date, summary, and tags in `src/content/posts.ts`.
-3. Use level-two and level-three headings. The page generates the title and table of contents.
-4. Run `npm run validate:blog` and review the branch preview before publishing.
+Use tag keys from `src/content/posts.ts` and level-two or level-three headings.
+Titles, article navigation, tag archives, RSS, and sitemap entries are generated
+automatically. Run `npm run validate:blog` and review the preview before publishing.
 
-Published posts appear in the sitemap and `/feed.xml`.
+Theme tokens live in `src/styles/global.css`. Use complete Tailwind class names
+in UI files; blog posts need no styling configuration.
 
-## Deployment and releases
+## Deployment
 
-Vercel deploys `main` using Node 26, `npm ci`, and `npm run build`.
+`npm run build` generates `dist/`. Vercel uses `vercel.json`.
+Cloudflare Workers Static Assets uses `wrangler.jsonc`. After building:
 
-1. Open a PR to `develop` and wait for CI and the Vercel preview.
-2. Merge `develop` into `main` through a PR, preserving commit history.
-3. Confirm the ready production deployment matches the expected `main` SHA.
-4. Run the **Production smoke** workflow from `main` with that deployment SHA.
-5. Tag the verified commit and publish its GitHub Release when the version changes.
+```sh
+npm run check:cloudflare
+npm run deploy:cloudflare
+```
 
-Update `package.json` and `package-lock.json` together with
-`npm version <patch|minor|major> --no-git-tag-version` in the same PR as the change.
-Keep published tags on their original commits.
+For automatic Cloudflare deployments, connect the Worker to this repository,
+select `main`, use build command `npm run build` and deploy command
+`npm run deploy:cloudflare`. Node is pinned in `.nvmrc`.
 
-Dependabot checks npm and GitHub Actions monthly. Review its grouped updates
-against `develop` and assess major upgrades separately.
+Set the build variable `SITE_URL` to the final HTTPS hostname when switching
+production. It controls canonical links, RSS, social metadata, and the sitemap.
+Until then, Cloudflare staging keeps the Vercel canonical URL.
+
+Promote changes through PRs to `develop`, then `main`, preserving commit history.
+Verify production with the **Production smoke** workflow, then push an annotated
+`vX.Y.Z` tag from the verified `main` commit. The **Release** workflow checks the
+version and production routes before publishing GitHub release notes.
+Include version bumps with the relevant changes and keep published tags unchanged.
+
+Before changing domains, also set the GitHub repository variable `SITE_URL` for
+production smoke checks, configure redirects, and verify search ownership.
 
 ## License
 
