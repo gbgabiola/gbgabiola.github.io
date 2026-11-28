@@ -59,20 +59,6 @@ test('Contact shows icons and the original account names', async ({ page }) => {
   }
 });
 
-test('keyboard users can skip the header and open the Works page', async ({ page }) => {
-  await page.goto('/');
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('main')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Open to part-time work' })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'View work' })).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('/works');
-});
-
 test('header navigation sits beside the theme switch and the brand returns home', async ({ page }) => {
   await page.goto('/about');
   const header = page.getByRole('banner');

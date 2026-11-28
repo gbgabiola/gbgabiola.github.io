@@ -14,6 +14,7 @@ import Layout from '@/layouts/Base.astro';
 >
   <header class="mb-12 flex flex-wrap items-center gap-6">
     <Image
+      loading="eager"
       src={photo}
       alt={`Portrait of ${profile.nickname}`}
       width={120}

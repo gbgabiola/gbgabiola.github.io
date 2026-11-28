@@ -11,6 +11,7 @@ const { projects } = Astro.props;
     <article class="flex flex-col overflow-hidden rounded-[0.9rem] border border-solid border-line bg-surface">
       <Image
         src={project.image}
+        loading="eager"
         alt=""
         widths={[340, 640, 960, 1280]}
         sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 340px"
