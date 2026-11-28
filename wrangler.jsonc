@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "gbgabiola",
+  "name": "portfolio",
   "compatibility_date": "2026-11-28",
   "workers_dev": true,
   "assets": {

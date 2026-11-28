@@ -2,7 +2,7 @@
 
 [![README views](https://hits.sh/github.com/gbgabiola/gbgabiola.github.io.svg?label=README%20views&color=006a60)](https://hits.sh/github.com/gbgabiola/gbgabiola.github.io/)
 
-[View portfolio](https://gbgabiola.vercel.app)
+[View portfolio](https://gbgabiola.vercel.app) · [Cloudflare staging](https://portfolio.gbgabiola.workers.dev)
 
 Static portfolio and Markdown blog built with Astro, TypeScript, and Tailwind CSS.
 The theme follows system preferences and remembers manual choices.
@@ -65,7 +65,9 @@ in UI files; blog posts need no styling configuration.
 ## Deployment
 
 `npm run build` generates `dist/`. Vercel uses `vercel.json`.
-Cloudflare Workers Static Assets uses `wrangler.jsonc`. After building:
+Cloudflare staging uses the `portfolio` Worker configured in `wrangler.jsonc`.
+Vercel remains production; staging points canonical links to Vercel and sends
+`X-Robots-Tag: noindex`. The two deployments are independent. After building:
 
 ```sh
 npm run check:cloudflare
