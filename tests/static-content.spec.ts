@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { posts } from '../src/content/posts';
+import { siteUrl } from '../src/config/site-url';
 
 test.use({ javaScriptEnabled: false });
 
@@ -24,7 +25,7 @@ test('portfolio navigation and every article remain readable without JavaScript'
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://gbgabiola.vercel.app/blog/' + post.slug,
+      siteUrl + '/blog/' + post.slug,
     );
     const contents = page.getByRole('navigation', { name: 'In this post' });
     for (const link of await contents.getByRole('link').all()) {

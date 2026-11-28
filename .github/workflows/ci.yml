@@ -17,6 +17,8 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://gbgabiola.vercel.app' }}
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -35,6 +37,8 @@ jobs:
       - run: npm run test:content
 
       - run: npm run build
+
+      - run: npm run check:cloudflare
 
       - run: npx playwright install --with-deps chromium webkit
 

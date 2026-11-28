@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       deployment_sha:
-        description: Full Git commit SHA from the ready Vercel production deployment
+        description: Full Git commit SHA from the verified production deployment
         required: true
         type: string
 
@@ -33,7 +33,7 @@ jobs:
 
           checked_out_sha=$(git rev-parse HEAD)
           if [[ "$checked_out_sha" != "$DEPLOYMENT_SHA" ]]; then
-            printf 'Expected the full Vercel deployment SHA to match the checked-out commit %s.\n' "$checked_out_sha" >&2
+            printf 'Expected the full deployment SHA to match the checked-out commit %s.\n' "$checked_out_sha" >&2
             exit 1
           fi
 
@@ -49,7 +49,8 @@ jobs:
       - name: Smoke-test deployed production
         shell: bash
         env:
-          SMOKE_BASE_URL: https://gbgabiola.vercel.app
+          SITE_URL: ${{ vars.SITE_URL || 'https://gbgabiola.vercel.app' }}
+          SMOKE_BASE_URL: ${{ vars.SITE_URL || 'https://gbgabiola.vercel.app' }}
         run: |
           version=$(node -p 'require("./package.json").version')
           printf 'Checking %s for Portfolio v%s.\n' "$SMOKE_BASE_URL" "$version"

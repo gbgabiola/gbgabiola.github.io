@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { blogTags, posts } from '../src/content/posts.ts';
+import { siteUrl } from '../src/config/site-url.ts';
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const base = process.env.SMOKE_BASE_URL || 'http://127.0.0.1:3000';
 const requestTimeoutMs = 15_000;
 
-const productionOrigin = 'https://gbgabiola.vercel.app';
+const productionOrigin = siteUrl;
 
 const routes = [
   ['/', 'Home', 'Full Stack Developer'],

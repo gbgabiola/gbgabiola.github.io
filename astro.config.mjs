@@ -3,8 +3,9 @@ import tailwindcss from '@tailwindcss/vite';
 import { unified } from '@astrojs/markdown-remark';
 import remarkGfm from 'remark-gfm';
 import articleLayout from './src/lib/article-layout.ts';
+import { siteUrl } from './src/config/site-url.ts';
 export default defineConfig({
-  site: 'https://gbgabiola.vercel.app',
+  site: siteUrl,
   output: 'static',
   vite: { plugins: [tailwindcss()] },
   trailingSlash: 'never',

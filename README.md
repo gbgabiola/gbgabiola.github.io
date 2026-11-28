@@ -65,15 +65,29 @@ in UI files; blog posts need no styling configuration.
 ## Deployment
 
 `npm run build` generates `dist/`. Vercel uses `vercel.json`.
-Cloudflare Workers Static Assets uses `wrangler.jsonc` and
-`npx wrangler@4.169.0 deploy` after building.
+Cloudflare Workers Static Assets uses `wrangler.jsonc`. After building:
+
+```sh
+npm run check:cloudflare
+npm run deploy:cloudflare
+```
+
+For automatic Cloudflare deployments, connect the Worker to this repository,
+select `main`, use build command `npm run build` and deploy command
+`npm run deploy:cloudflare`. Node is pinned in `.nvmrc`.
+
+Set the build variable `SITE_URL` to the final HTTPS hostname when switching
+production. It controls canonical links, RSS, social metadata, and the sitemap.
+Until then, Cloudflare staging keeps the Vercel canonical URL.
 
 Promote changes through PRs to `develop`, then `main`, preserving commit history.
-Verify production with the **Production smoke** workflow before tagging a release.
+Verify production with the **Production smoke** workflow, then push an annotated
+`vX.Y.Z` tag from the verified `main` commit. The **Release** workflow checks the
+version and production routes before publishing GitHub release notes.
 Include version bumps with the relevant changes and keep published tags unchanged.
 
-Before changing domains, update `site.url` and the production smoke URL, configure
-redirects, and verify canonical URLs and search ownership.
+Before changing domains, also set the GitHub repository variable `SITE_URL` for
+production smoke checks, configure redirects, and verify search ownership.
 
 ## License
 

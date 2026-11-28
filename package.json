@@ -11,10 +11,13 @@
     "validate:blog": "node scripts/validate-blog.mjs",
     "start": "node scripts/serve.mjs",
     "lint": "eslint .",
-    "test:content": "node --test scripts/validate-blog.test.mjs scripts/article-sections.test.mjs",
+    "test:content": "node --test scripts/validate-blog.test.mjs scripts/article-sections.test.mjs scripts/site-url.test.mjs",
     "test:smoke": "node scripts/smoke.mjs",
     "typecheck": "astro check",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "preview:cloudflare": "wrangler dev --local",
+    "check:cloudflare": "wrangler deploy --dry-run --outdir .wrangler/deploy",
+    "deploy:cloudflare": "wrangler deploy"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.10",
@@ -38,7 +41,8 @@
     "prettier-plugin-astro": "1.1.2",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.74.0",
+    "wrangler": "4.169.0"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
