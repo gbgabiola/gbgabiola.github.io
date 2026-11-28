@@ -12,7 +12,8 @@ const rules = [];
 for (const line of (await readFile(resolve(root, '_headers'), 'utf8')).split(
   /\r?\n/,
 )) {
-  if (line.startsWith('/')) rules.push({ path: line.trim(), headers: {} });
+  if (line.startsWith('/') || line.startsWith('https://'))
+    rules.push({ path: line.trim(), headers: {} });
   else if (line.trim() && rules.length) {
     const divider = line.indexOf(':');
     rules.at(-1).headers[line.slice(0, divider).trim()] = line
@@ -70,10 +71,15 @@ const server = createServer(async (req, res) => {
       'Content-Type': types[extname(target)] || 'application/octet-stream',
     };
     for (const rule of rules) {
+      const candidate = rule.path.startsWith('https://')
+        ? 'https://' +
+          new URL('http://' + (req.headers.host || 'localhost')).hostname +
+          pathname
+        : pathname;
       if (
         rule.path.endsWith('*')
-          ? pathname.startsWith(rule.path.slice(0, -1))
-          : pathname === rule.path
+          ? candidate.startsWith(rule.path.slice(0, -1))
+          : candidate === rule.path
       )
         Object.assign(headers, rule.headers);
     }
