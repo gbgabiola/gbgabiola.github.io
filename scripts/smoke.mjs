@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { blogTags, posts } from '../src/content/posts.ts';
+import { siteUrl } from '../src/config/site-url.ts';
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const base = process.env.SMOKE_BASE_URL || 'http://127.0.0.1:3000';
 const requestTimeoutMs = 15_000;
 
-const productionOrigin = 'https://gbgabiola.vercel.app';
+const productionOrigin = siteUrl;
 
 const routes = [
   ['/', 'Home', 'Full Stack Developer'],
@@ -15,7 +16,7 @@ const routes = [
   ['/works', 'Works', 'Caffeinawa'],
   ['/contact', 'Contact', 'mailto:gbgabiola@gmail.com'],
   ['/blog', 'Blog', 'Notes on building for the web'],
-  ['/blog/tags', 'Blog tags', 'Browse blog posts by topic.'],
+  ['/blog/tags', 'Blog tags', 'Tags'],
   ...posts.map(({ slug, title }) => [`/blog/${slug}`, title, title]),
   ...Object.entries(blogTags).map(([tag, label]) => [
     `/blog/tags/${tag}`,
@@ -54,6 +55,15 @@ for (const [path, title, content] of routes) {
   const { body: responseBody, headers } = await request(path);
   const html = responseBody.toString('utf8');
 
+  const resources = html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g);
+  for (const [, resource] of resources) {
+    assert.doesNotMatch(
+      resource,
+      /\/@vite\/|\/@id\/|\/node_modules\/\.vite\/|astro\/runtime\/client\/dev-toolbar/,
+      path + ': production resources must exclude development tooling',
+    );
+  }
+
   const policies = (headers.get('content-security-policy') ?? '').split(/[;,]/);
   assert.ok(policies.some((policy) => policy.trim() === "frame-ancestors 'none'"), path + ': framing policy');
   assert.equal(headers.get('referrer-policy'), 'strict-origin-when-cross-origin', path + ': referrer policy');
@@ -76,7 +86,7 @@ for (const [path, title, content] of routes) {
   assert.doesNotMatch(html, /Genesis Gabiola/i, `${path}: public nickname`);
   const body = html.slice(html.indexOf('<body'));
   if (content) assert.ok(body.includes(escapeHtml(content)), `${path}: content`);
-  assert.ok(html.includes(`<meta name="portfolio-version" content="${version}"/>`), `${path}: portfolio version`);
+  assert.ok(html.includes(`name="portfolio-version" content="${version}"`), `${path}: portfolio version`);
 
   if (['/', '/about', '/contact'].includes(path)) {
     assert.ok(
@@ -103,6 +113,7 @@ for (const [path, title, content] of routes) {
 
 const missing = await request('/this-page-does-not-exist', 404);
 assert.ok(missing.body.toString('utf8').includes('Page not found'));
+assert.match(missing.body.toString('utf8'), /<meta name="robots" content="noindex"/);
 
 await request('/blog/portfolio-pages-that-fit', 404);
 await request('/blog/tags/unknown-tag', 404);

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { posts } from '../src/content/posts';
 import { renderBlogFeed } from '../src/lib/blog-feed';
 
-const origin = 'https://gbgabiola.vercel.app';
+import { siteUrl as origin } from '../src/config/site-url';
 
 test('blog readers can discover a valid RSS item for every published post', async ({ page, request }) => {
   await page.goto('/blog');

@@ -1,0 +1,78 @@
+---
+import { Image } from 'astro:assets';
+import { profile } from '@/content/profile';
+import { experiences, skillGroups, interests } from '@/content/about';
+import photo from '@/assets/images/my-image.jpg';
+import ResumeLink from '@/components/ui/resume-link.astro';
+
+import Layout from '@/layouts/Base.astro';
+---
+
+<Layout
+  title="About"
+  description="Explore G’s professional experience and skills in full stack development."
+>
+  <header class="mb-12 flex flex-wrap items-center gap-6">
+    <Image
+      loading="eager"
+      src={photo}
+      alt={`Portrait of ${profile.nickname}`}
+      width={120}
+      widths={[120, 240]}
+      sizes="120px"
+      height={120}
+      class="rounded-[0.85rem] border border-solid border-line object-cover"
+    />
+    <div>
+      <h1 class="display-heading mb-3 text-[clamp(2.25rem,6vw,4.5rem)]">
+        About {profile.nickname}
+      </h1>
+      <p class="my-1 text-muted">
+        {profile.role} · {profile.specialization}
+      </p>
+      <p class="my-1 text-muted">{profile.location}</p>
+    </div>
+  </header>
+  <section class="mb-14" aria-labelledby="about-heading">
+    <h2 id="about-heading">How I work</h2>
+    <p>{profile.summary}</p>
+    <ResumeLink />
+  </section>
+  <section class="mb-14" aria-labelledby="experience-heading">
+    <h2 id="experience-heading">Professional Experience</h2>
+    <ol class="list-none border-0 border-l-2 border-solid border-line py-0 pr-0 pl-6">
+      {experiences.map((experience) => (
+        <li class="mb-8">
+          <article>
+            <h3 class="m-0 text-[1.1rem]">{experience.company}</h3>
+            <p class="my-2 text-[0.9rem] text-muted">{experience.info}</p>
+            <p>{experience.description}</p>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <section class="mb-14" aria-labelledby="skills-heading">
+    <h2 id="skills-heading">Technical skills</h2>
+    <div class="grid grid-cols-2 gap-5 [@media(max-width:640px)]:grid-cols-1">
+      {skillGroups.map((group) => (
+        <section class="rounded-xl border border-solid border-line bg-surface p-6">
+          <h3 class="m-0 text-[1.1rem]">{group.title}</h3>
+          <ul class="mb-0 pl-5">
+            {group.items.map((skill) => (
+              <li>{skill}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+  <section aria-labelledby="interests-heading">
+    <h2 id="interests-heading">Beyond the code</h2>
+    <ul>
+      {interests.map((interest) => (
+        <li>{interest}</li>
+      ))}
+    </ul>
+  </section>
+</Layout>

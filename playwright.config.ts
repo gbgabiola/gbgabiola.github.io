@@ -13,7 +13,7 @@ export default defineConfig({
     { name: 'chromium', use: devices['Desktop Chrome'] },
     {
       name: 'webkit',
-      testMatch: '**/article-tables.spec.ts',
+      testMatch: ['**/article-tables.spec.ts', '**/skip-navigation.spec.ts'],
       use: devices['Desktop Safari'],
     },
   ],

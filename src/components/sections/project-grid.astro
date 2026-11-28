@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+interface Props {
+  projects: readonly import('@/content/projects').Project[];
+}
+const { projects } = Astro.props;
+---
+
+<div class="grid grid-cols-1 gap-5 min-[641px]:grid-cols-2 min-[961px]:grid-cols-3">
+  {projects.map((project) => (
+    <article class="flex flex-col overflow-hidden rounded-[0.9rem] border border-solid border-line bg-surface">
+      <Image
+        src={project.image}
+        loading="eager"
+        alt=""
+        widths={[340, 640, 960, 1280]}
+        sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 340px"
+        class="block aspect-[8/5] h-auto w-full object-cover object-top"
+      />
+      <div class="flex flex-1 flex-col p-5">
+        <h2 class="m-0 mb-3 text-[1.25rem]">{project.name}</h2>
+        <p>{project.summary}</p>
+        <ul class="mt-auto mb-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-[0.9rem]">
+          <li>
+            <a href={project.href} aria-label={`Live site for ${project.name}`}>
+              Live site
+            </a>
+          </li>
+          <li>
+            <a
+              href={project.source}
+              aria-label={`View source for ${project.name}`}
+            >
+              Source
+            </a>
+          </li>
+        </ul>
+      </div>
+    </article>
+  ))}
+</div>
