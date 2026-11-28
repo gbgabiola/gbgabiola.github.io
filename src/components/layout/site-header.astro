@@ -2,15 +2,18 @@
 import { profile } from '@/content/profile';
 import Navigation from './navigation.astro';
 import ThemeSwitch from '@/components/theme/theme-switch.astro';
-import styles from './site-header.module.css';
 ---
 
-<header class={styles.header}>
-  <div class={styles.inner}>
-    <a href="/" class={styles.brand} aria-label={`${profile.nickname} home`}>
+<header class="sticky top-0 z-10 border-0 border-b border-solid border-line bg-page">
+  <div class="mx-auto flex max-w-(--container) items-center justify-between gap-4 px-(--gutter) py-4 [@media(max-width:640px)]:gap-2 [@media(max-width:640px)]:px-[min(var(--gutter),3vw)] [@media(max-width:640px)]:py-[0.35rem] [@media(max-height:500px)]:py-2">
+    <a
+      href="/"
+      class="inline-grid min-h-9 min-w-9 flex-none place-items-center rounded-[0.55rem] border border-solid border-line font-[750] leading-none text-accent no-underline hover:border-accent"
+      aria-label={`${profile.nickname} home`}
+    >
       {profile.nickname}
     </a>
-    <div class={styles.controls}>
+    <div class="flex min-w-0 flex-wrap items-center justify-end gap-4 [@media(max-width:640px)]:gap-[0.35rem]">
       <Navigation />
       <ThemeSwitch />
     </div>

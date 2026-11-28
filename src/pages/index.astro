@@ -4,7 +4,7 @@ import { profile } from '@/content/profile';
 import { projects } from '@/content/projects';
 import photo from '@/assets/images/my-image.jpg';
 import ResumeLink from '@/components/ui/resume-link.astro';
-import buttons from '@/components/ui/button.module.css';
+import ButtonLink from '@/components/ui/button-link.astro';
 import styles from '@/styles/home.module.css';
 
 import Layout from '@/layouts/Base.astro';
@@ -28,9 +28,9 @@ import Layout from '@/layouts/Base.astro';
           <a href="/contact">Open to part-time work</a>
         </p>
         <div class={styles.actions}>
-          <a href="/works" class={buttons.primary}>
+          <ButtonLink href="/works" variant="primary">
             View work
-          </a>
+          </ButtonLink>
           <ResumeLink />
         </div>
       </div>

@@ -4,7 +4,7 @@
 
 [View portfolio](https://gbgabiola.vercel.app)
 
-Built with Astro, TypeScript, and CSS Modules. Pages and Markdown articles
+Built with Astro, TypeScript, and Tailwind CSS. Pages and Markdown articles
 build to static HTML. Small browser scripts handle theme preferences and
 keyboard access to overflowing article tables.
 
@@ -41,6 +41,20 @@ npm run test:browser
 
 Prettier is configured for Astro, TypeScript, and styles. Format changed files
 with `npx prettier --write <files>`.
+
+## Styling
+
+Tailwind runs at build time through its official Vite plugin. Theme color
+utilities use the existing light and dark CSS variables in `src/styles/global.css`.
+The `dark:` variant follows the selected `data-theme`, including manual overrides.
+Keep utility names complete and literal so the compiler can detect them.
+
+Only components, layouts, and pages are scanned; code examples in blog Markdown
+do not generate unused utilities. The existing base styles replace Preflight
+to preserve article typography. CSS Modules remain for the specialized Home
+viewport layout, article layout, and theme switch.
+
+Blog posts need no utility classes or styling configuration.
 
 ## Content
 
@@ -98,11 +112,6 @@ recheck canonical URLs, sitemap submission, RSS links, and ownership verificatio
 Preview deployments intentionally keep the current production canonical URL.
 
 ## Releases
-
-The `feat/astro-v5` branch prepares portfolio version `5.0.0` for review.
-It does not publish a release or change production hosting.
-
-After review:
 
 1. Open a PR to `develop` and wait for validation and the deployment preview.
 2. Merge `develop` into `main` through a PR, preserving commit history.

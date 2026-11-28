@@ -1,8 +1,6 @@
 ---
 import { profile } from '@/content/profile';
-import styles from '@/components/ui/button.module.css';
+import ButtonLink from './button-link.astro';
 ---
 
-<a href={profile.resume.downloadUrl} class={styles.secondary}>
-  Download resume
-</a>
+<ButtonLink href={profile.resume.downloadUrl}>Download resume</ButtonLink>

@@ -7,7 +7,6 @@ import {
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import { profile } from '@/content/profile';
 import ResumeLink from '@/components/ui/resume-link.astro';
-import styles from '@/styles/contact.module.css';
 const socialIcons = {
   linkedin: faLinkedin,
   twitter: faTwitter,
@@ -29,19 +28,34 @@ import Layout from '@/layouts/Base.astro';
       </p>
     </header>
 
-    <div class={styles.grid}>
-      <section class={styles.card} aria-labelledby="contact-heading">
-        <h2 id="contact-heading">Get in touch</h2>
-        <ul class={styles.links}>
-          <li>
-            <a href={`mailto:${profile.email}`}>
+    <div class="grid grid-cols-2 gap-[clamp(0.75rem,2.5vw,1.5rem)] [@media(max-width:600px)]:grid-cols-1 [@media(max-width:600px)]:gap-2">
+      <section
+        class="rounded-2xl border border-solid border-line bg-surface p-[clamp(0.75rem,2.5vw,1.5rem)] [@media(max-width:600px)]:p-[0.65rem]"
+        aria-labelledby="contact-heading"
+      >
+        <h2
+          class="m-0 mb-[0.55rem] text-[clamp(1.05rem,2vw,1.4rem)] [@media(max-width:600px)]:mb-[0.4rem]"
+          id="contact-heading"
+        >
+          Get in touch
+        </h2>
+        <ul class="m-0 grid list-none gap-[0.35rem] p-0 text-[0.875rem] leading-[1.35] [@media(max-width:600px)]:grid-cols-3 [@media(max-width:600px)]:gap-x-[0.2rem] [@media(max-height:500px)]:gap-y-[0.2rem]">
+          <li class="[@media(max-width:600px)]:col-span-full">
+            <a
+              class="inline-flex items-center gap-2"
+              href={`mailto:${profile.email}`}
+            >
               <ContactIcon definition={faEnvelope} />
               {profile.email}
             </a>
           </li>
           {profile.socialLinks.map(({ platform, label, username, href }) => (
             <li>
-              <a href={href} aria-label={`${label}: ${username}`}>
+              <a
+                class="inline-flex items-center gap-2 [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:items-start [@media(max-width:600px)]:gap-[0.15rem] [@media(max-width:600px)]:text-[0.75rem]"
+                href={href}
+                aria-label={`${label}: ${username}`}
+              >
                 <ContactIcon definition={socialIcons[platform]} />
                 {username}
               </a>
@@ -50,9 +64,17 @@ import Layout from '@/layouts/Base.astro';
         </ul>
       </section>
 
-      <section class={styles.card} aria-labelledby="resume-heading">
-        <h2 id="resume-heading">Experience at a glance</h2>
-        <div class={styles.actions}>
+      <section
+        class="rounded-2xl border border-solid border-line bg-surface p-[clamp(0.75rem,2.5vw,1.5rem)] [@media(max-width:600px)]:p-[0.65rem]"
+        aria-labelledby="resume-heading"
+      >
+        <h2
+          class="m-0 mb-[0.55rem] text-[clamp(1.05rem,2vw,1.4rem)] [@media(max-width:600px)]:mb-[0.4rem]"
+          id="resume-heading"
+        >
+          Experience at a glance
+        </h2>
+        <div class="flex flex-wrap items-center gap-x-[0.8rem] gap-y-[0.35rem]">
           <ResumeLink />
           <a href={profile.resume.viewUrl}>View online</a>
         </div>

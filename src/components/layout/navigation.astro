@@ -1,16 +1,16 @@
 ---
 import { site } from '@/config/site';
 import { sitePath } from '@/lib/site-path';
-import styles from './site-header.module.css';
 const pathname = sitePath(Astro.url.pathname);
 ---
 
-<nav class={styles.nav} aria-label="Main navigation">
-  <ul>
+<nav aria-label="Main navigation">
+  <ul class="m-0 flex list-none flex-wrap justify-end gap-6 p-0 [@media(max-width:640px)]:gap-x-[0.45rem] [@media(max-width:640px)]:gap-y-1">
     {site.navigation.map(({ href, label }) => (
       <li>
         <a
           href={href}
+          class="text-muted no-underline hover:text-accent hover:underline hover:underline-offset-[0.4em] aria-[current]:text-accent aria-[current]:underline aria-[current]:underline-offset-[0.4em] [@media(max-width:640px)]:text-[0.8125rem]"
           aria-current={
             pathname === href
               ? 'page'

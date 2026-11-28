@@ -1,7 +1,6 @@
 ---
 import { projects } from '@/content/projects';
 import ProjectGrid from '@/components/sections/project-grid.astro';
-import styles from '@/styles/works.module.css';
 
 import Layout from '@/layouts/Base.astro';
 ---
@@ -10,11 +9,13 @@ import Layout from '@/layouts/Base.astro';
   title="Works"
   description="Explore G’s featured projects, including Caffeinawa, EM Carpentry, and FBCSI."
 >
-  <header class={styles.intro}>
-    <h1 class="display-heading">Featured projects</h1>
+  <header class="mb-10">
+    <h1 class="display-heading text-[clamp(2.5rem,7vw,5.5rem)]">
+      Featured projects
+    </h1>
   </header>
   <ProjectGrid projects={projects} />
-  <p class={styles.more}>
+  <p class="mt-8 mb-0">
     <a href="https://github.com/gbgabiola?tab=repositories">
       See more projects on GitHub <span aria-hidden="true">↗</span>
     </a>
