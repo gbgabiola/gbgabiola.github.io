@@ -6,7 +6,7 @@ interface Props {
 const { projects } = Astro.props;
 ---
 
-<div class="grid grid-cols-3 gap-5 [@media(max-width:960px)]:grid-cols-2 [@media(max-width:640px)]:grid-cols-1">
+<div class="grid grid-cols-1 gap-5 min-[641px]:grid-cols-2 min-[961px]:grid-cols-3">
   {projects.map((project) => (
     <article class="flex flex-col overflow-hidden rounded-[0.9rem] border border-solid border-line bg-surface">
       <Image

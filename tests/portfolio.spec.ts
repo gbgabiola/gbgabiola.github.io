@@ -242,3 +242,25 @@ test('theme follows system changes until overridden', async ({ page }) => {
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
+
+test('featured projects use three, two, and one columns as the viewport narrows', async ({ page }) => {
+  await page.goto('/works');
+  const cards = page.getByRole('main').getByRole('article');
+  await expect(cards).toHaveCount(3);
+
+  for (const [width, columns] of [[1440, 3], [768, 2], [390, 1]]) {
+    await page.setViewportSize({ width, height: 900 });
+    const boxes = await cards.evaluateAll(elements => elements.map(element => {
+      const { x, y } = element.getBoundingClientRect();
+      return { x, y };
+    }));
+    for (let index = 1; index < boxes.length; index++) {
+      if (index < columns) {
+        expect(boxes[index].y).toBeCloseTo(boxes[0].y);
+        expect(boxes[index].x).toBeGreaterThan(boxes[index - 1].x);
+      } else {
+        expect(boxes[index].y).toBeGreaterThan(boxes[index - columns].y);
+      }
+    }
+  }
+});
