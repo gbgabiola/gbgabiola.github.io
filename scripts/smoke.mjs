@@ -54,6 +54,15 @@ for (const [path, title, content] of routes) {
   const { body: responseBody, headers } = await request(path);
   const html = responseBody.toString('utf8');
 
+  const resources = html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g);
+  for (const [, resource] of resources) {
+    assert.doesNotMatch(
+      resource,
+      /\/@vite\/|\/@id\/|\/node_modules\/\.vite\/|astro\/runtime\/client\/dev-toolbar/,
+      path + ': production resources must exclude development tooling',
+    );
+  }
+
   const policies = (headers.get('content-security-policy') ?? '').split(/[;,]/);
   assert.ok(policies.some((policy) => policy.trim() === "frame-ancestors 'none'"), path + ': framing policy');
   assert.equal(headers.get('referrer-policy'), 'strict-origin-when-cross-origin', path + ': referrer policy');

@@ -34,6 +34,10 @@ npx playwright install --with-deps chromium webkit
 npm run test:browser
 ```
 
+For Lighthouse, run `npm run build` and `npm start`, then audit
+`http://127.0.0.1:3000`. The development server includes debugging tools and
+unminified assets, so its results do not represent production performance.
+
 ## Content
 
 Profile, experience, and featured projects live in `src/content/`.
