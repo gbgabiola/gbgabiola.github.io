@@ -14,3 +14,6 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+https://portfolio.gbgabiola.workers.dev/*
+  X-Robots-Tag: noindex
