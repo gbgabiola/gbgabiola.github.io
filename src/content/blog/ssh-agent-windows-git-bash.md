@@ -2,7 +2,7 @@
 title: "Ensuring Persistent SSH-Agent on Windows with Git Bash"
 date: "2026-10-10"
 summary: "Set up Git Bash to start an SSH agent and load your key for Git operations on Windows."
-tags: ["git", "windows"]
+tags: ["ssh", "git", "windows"]
 ---
 
 ## Introduction

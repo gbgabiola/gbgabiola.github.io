@@ -2,7 +2,7 @@
 title: "Building a System-Aware Theme Switch in Next.js"
 date: "2026-11-21"
 summary: "Build a sun and moon theme switch with next-themes, system defaults, saved choices, and accessible styling."
-tags: ["nextjs"]
+tags: ["nextjs", "theming", "accessibility"]
 ---
 
 The Next.js version of this portfolio starts with the visitor's system appearance and lets them choose a different theme with the sun/moon switch. That choice survives navigation and reloads. This guide walks through the same Next.js App Router implementation, including the teal pill, hydration handling, and accessibility styles.

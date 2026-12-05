@@ -3,16 +3,27 @@ import { join } from 'node:path';
 import matter from 'gray-matter';
 
 export const blogTags = {
+  accessibility: 'Accessibility',
   cloudflare: 'Cloudflare',
   'command-line': 'Command line',
   deployment: 'Deployment',
+  dotfiles: 'Dotfiles',
   git: 'Git',
   github: 'GitHub',
+  'github-pages': 'GitHub Pages',
+  idempotency: 'Idempotency',
+  linux: 'Linux',
   nestjs: 'NestJS',
   networking: 'Networking',
   nextjs: 'Next.js',
   payments: 'Payments',
+  paymongo: 'PayMongo',
+  postgresql: 'PostgreSQL',
+  prisma: 'Prisma',
+  ssh: 'SSH',
+  theming: 'Theming',
   windows: 'Windows',
+  wsl: 'WSL',
 } as const;
 
 export type Post = {
