@@ -2,9 +2,9 @@ name: Portfolio validation
 
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main]
   push:
-    branches: [main, develop, feat/nextjs-v4, feat/astro-v5]
+    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
