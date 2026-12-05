@@ -2,7 +2,7 @@
 title: "Managing Dotfiles for Ubuntu and WSL"
 date: "2026-11-28"
 summary: "Set up shared shell and Git configuration with symlinks, local overrides, backups, and a restore workflow."
-tags: ["command-line", "git", "windows"]
+tags: ["dotfiles", "linux", "wsl", "command-line"]
 ---
 
 Setting up a development environment involves small choices that accumulate over time, including shell behavior, Git aliases, editor settings, and terminal profiles. I keep those settings in a dotfiles repository so I can review changes and reuse the shared configuration on another machine.

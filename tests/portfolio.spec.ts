@@ -104,7 +104,7 @@ test('main navigation identifies the current page or blog section', async ({ pag
   }
 
   for (const path of [
-    '/blog/ensuring-persistent-ssh-agent-windows-git-bash',
+    '/blog/ssh-agent-windows-git-bash',
     '/blog/tags',
     '/blog/tags/git',
   ]) {
@@ -163,7 +163,7 @@ test('theme switch remains distinguishable with forced colors and reduced motion
 
 test('blog posts link to the author, headings, and tag archives', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('/blog/ensuring-persistent-ssh-agent-windows-git-bash');
+  await page.goto('/blog/ssh-agent-windows-git-bash');
 
   const article = page.getByRole('article');
   await expect(article.getByRole('link', { name: 'gbgabiola' })).toHaveAttribute('href', '/about');
@@ -215,14 +215,14 @@ test('blog posts link to the author, headings, and tag archives', async ({ page 
   await expect(page).toHaveURL('/blog/tags/git');
   await expect(page.getByRole('heading', { name: 'Posts tagged Git' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ensuring Persistent SSH-Agent on Windows with Git Bash' }))
-    .toHaveAttribute('href', '/blog/ensuring-persistent-ssh-agent-windows-git-bash');
+    .toHaveAttribute('href', '/blog/ssh-agent-windows-git-bash');
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Tags' }).click();
   await expect(page).toHaveURL('/blog/tags');
   await expect(page.getByRole('link', { name: 'Windows' })).toHaveAttribute('href', '/blog/tags/windows');
 });
 
 test('portfolio routes pass automated accessibility checks', async ({ page }) => {
-  for (const path of ['/', '/about', '/works', '/contact', '/blog', '/blog/ensuring-persistent-ssh-agent-windows-git-bash']) {
+  for (const path of ['/', '/about', '/works', '/contact', '/blog', '/blog/ssh-agent-windows-git-bash']) {
     await page.goto(path);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('readers can scroll an overflowing article table with the keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/blog/how-to-force-kill-any-process-running-on-a-specific-port');
+  await page.goto('/blog/stop-process-on-port');
 
   const article = page.getByRole('article');
   const table = article.getByRole('table');
@@ -17,7 +17,7 @@ test('readers can scroll an overflowing article table with the keyboard', async 
   await expect(region).toHaveAttribute('tabindex', '0');
   await expect(region.getByRole('table')).toBeVisible();
 
-  await article.getByRole('link', { name: 'Command line', exact: true }).focus();
+  await article.locator('a[href^="/blog/tags/"]').last().focus();
   await page.keyboard.press('Tab');
   await expect(region).toBeFocused();
 
