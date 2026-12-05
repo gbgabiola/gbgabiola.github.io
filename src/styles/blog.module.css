@@ -130,6 +130,19 @@
   list-style: none;
 }
 
+:global(.article-contents) a {
+  display: block;
+  padding-inline-start: 0.6rem;
+  border-inline-start: 2px solid transparent;
+  color: var(--muted);
+}
+
+:global(.article-contents) a[aria-current='location'] {
+  border-inline-start-color: currentColor;
+  color: var(--primary);
+  font-weight: 700;
+}
+
 :global(.article-contents) li + li {
   margin-top: 0.45rem;
 }

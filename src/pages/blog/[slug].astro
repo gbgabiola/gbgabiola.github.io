@@ -50,6 +50,7 @@ const { Content } = await render(entry);
   </article>
 </Layout>
 <script>
+  import '@/scripts/article-contents';
   document
     .querySelectorAll<HTMLElement>('[data-scrollable-table]')
     .forEach((wrapper) => {
