@@ -1,0 +1,48 @@
+---
+import { site } from '@/config/site';
+
+interface Props {
+  variant?: 'article' | 'index';
+}
+
+const { variant = 'article' } = Astro.props;
+const supportUrl = site.supportUrl;
+---
+
+<section class="blog-support" aria-label="Support the blog">
+  <p>
+    {
+      variant === 'article' ? (
+        <>
+          <strong>Found this helpful?</strong> You can <a href={supportUrl}>buy me a coffee</a> to support more practical guides.
+        </>
+      ) : (
+        <>
+          Enjoy the guides? <a href={supportUrl}>Support the blog</a>.
+        </>
+      )
+    }
+  </p>
+  <p class="sponsorship">
+    Interested in sponsoring a guide? <a href="/contact">Get in touch</a>.
+  </p>
+</section>
+
+<style>
+  .blog-support {
+    max-width: 44rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .sponsorship {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+</style>
