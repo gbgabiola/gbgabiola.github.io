@@ -1,6 +1,6 @@
 # G’s portfolio and blog
 
-[![README views](https://hits.sh/github.com/gbgabiola/gbgabiola.github.io.svg?label=README%20views&color=006a60)](https://hits.sh/github.com/gbgabiola/gbgabiola.github.io/)
+[![Repo Views](https://hits.sh/github.com/gbgabiola/gbgabiola.github.io.svg?label=Repo%20Views&color=5fe2d1&logo=github)](https://hits.sh/github.com/gbgabiola/gbgabiola.github.io/)
 
 [View portfolio](https://gbgabiola.vercel.app) · [Cloudflare staging](https://portfolio.gbgabiola.workers.dev)
 

@@ -15,12 +15,13 @@ const routes = [
   ['/about', 'About', 'Professional Experience'],
   ['/works', 'Works', 'Caffeinawa'],
   ['/contact', 'Contact', 'mailto:gbgabiola@gmail.com'],
-  ['/blog', 'Blog', 'Notes on building for the web'],
-  ['/blog/tags', 'Blog tags', 'Tags'],
+  ['/blog', 'Articles', 'Notes on building for the web'],
+  ['/blog/search', 'Search articles', 'Search titles, summaries, or tags'],
+  ['/blog/tags', 'Article tags', 'Tags'],
   ...posts.map(({ slug, title }) => [`/blog/${slug}`, title, title]),
   ...Object.entries(blogTags).map(([tag, label]) => [
     `/blog/tags/${tag}`,
-    `Posts tagged ${label}`,
+    `Articles tagged ${label}`,
     posts.find((post) => post.tags.includes(tag))?.title,
   ]),
 ];
@@ -135,7 +136,8 @@ console.log('PASS 404, manifest, Keybase, and Google ownership verification');
 
 const sitemap = await request('/sitemap.xml');
 const sitemapXml = sitemap.body.toString('utf8');
-for (const [path] of routes) {
+assert.ok(!sitemapXml.includes('<loc>' + new URL('/blog/search', productionOrigin).href + '</loc>'));
+for (const [path] of routes.filter(([path]) => path !== '/blog/search')) {
   assert.ok(sitemapXml.includes(`<loc>${new URL(path, productionOrigin).href}</loc>`));
 }
 

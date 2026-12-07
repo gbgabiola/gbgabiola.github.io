@@ -7,12 +7,13 @@ export const site = {
   establishedYear: 2018,
   version,
   url: siteUrl,
+  supportUrl: 'https://buymeacoffee.com/gbgabiola',
   title: `${profile.nickname} - ${profile.role}`,
   description: `Portfolio of ${profile.nickname}, a software engineer and full stack developer working across web interfaces and backend APIs.`,
   navigation: [
     { href: '/about', label: 'About' },
     { href: '/works', label: 'Works' },
-    { href: '/blog', label: 'Blog' },
+    { href: '/blog', label: 'Articles' },
     { href: '/contact', label: 'Contact' },
   ],
 };

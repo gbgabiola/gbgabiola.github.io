@@ -137,6 +137,11 @@
   color: var(--muted);
 }
 
+:global(.article-contents) a:is(:hover, :focus-visible) {
+  color: var(--primary);
+  text-decoration-thickness: 0.12em;
+}
+
 :global(.article-contents) a[aria-current='location'] {
   border-inline-start-color: currentColor;
   color: var(--primary);
@@ -216,4 +221,10 @@
 
 :global(.table-scroll) th {
   background: var(--surface);
+}
+
+.posts .resultTags {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.875rem;
 }

@@ -1,0 +1,187 @@
+---
+import PostList from './PostList.astro';
+import { posts } from '@/content/posts';
+
+interface Props {
+  mode?: 'inline' | 'dialog';
+}
+const { mode = 'inline' } = Astro.props;
+const Panel = mode === 'dialog' ? 'dialog' : 'section';
+---
+
+<div
+  class:list={['article-search', { 'dialog-search': mode === 'dialog' }]}
+  data-article-search
+  data-mode={mode}
+>
+  {mode === 'dialog' && (
+    <a class="search-trigger" href="/blog/search" data-search-open>
+      Search articles <kbd aria-hidden="true">/</kbd>
+    </a>
+  )}
+  <Panel class="search-panel" data-search-panel aria-label="Search articles">
+    <div class="search-heading">
+      <h2>Search articles</h2>
+      {mode === 'dialog' && (
+        <button type="button" data-search-close>
+          Close <kbd aria-hidden="true">Esc</kbd>
+        </button>
+      )}
+    </div>
+    <form
+      role="search"
+      aria-label="Search articles"
+      action="/blog/search"
+      method="get"
+    >
+      <label for="article-search-input">
+        Search titles, summaries, or tags
+      </label>
+      <div class="search-controls">
+        <input
+          id="article-search-input"
+          type="search"
+          name="q"
+          maxlength="160"
+          placeholder="Try NestJS, Git, or deployment"
+          autocomplete="off"
+          data-search-input
+        />
+        <button type="submit">Search</button>
+        <button type="button" data-search-clear hidden>
+          Clear
+        </button>
+      </div>
+      <p class="search-hint">
+        Match all your keywords.{' '}
+        <span class="keyboard-hint" hidden>
+          Press <kbd>/</kbd> to focus search.
+        </span>
+      </p>
+    </form>
+    <p data-search-fallback>
+      Interactive search needs JavaScript. Browse all articles below,{' '}
+      <a href="/blog/tags">browse tags</a>, or use your browser’s Find command.
+    </p>
+    <p
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      data-search-status
+    ></p>
+    <p data-search-empty hidden>
+      No articles found. Try another keyword or{' '}
+      <a href="/blog/tags">browse tags</a>.
+    </p>
+    <PostList posts={posts} searchable />
+  </Panel>
+</div>
+
+<script>
+  import '@/scripts/article-search';
+</script>
+
+<style>
+  .article-search {
+    max-width: 44rem;
+  }
+  .dialog-search {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1.25rem;
+  }
+  .search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+  .search-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .search-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--foreground);
+    font: inherit;
+  }
+  button,
+  .search-trigger {
+    min-height: 2.5rem;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--primary);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  button:is(:hover, :focus-visible),
+  .search-trigger:is(:hover, :focus-visible) {
+    border-color: var(--primary);
+  }
+  kbd {
+    padding: 0.05rem 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
+    font: inherit;
+    font-size: 0.75rem;
+  }
+  .search-hint {
+    margin: 0.6rem 0 1rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  [data-search-status]:empty {
+    margin: 0;
+  }
+  dialog {
+    width: min(44rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 3rem);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--background);
+    color: var(--foreground);
+    overflow-y: auto;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+  :global(html:has(dialog[data-search-panel][open])) {
+    overflow: hidden;
+  }
+  @media (max-width: 600px) {
+    dialog {
+      padding: 1rem;
+    }
+    kbd,
+    .keyboard-hint {
+      display: none;
+    }
+  }
+</style>

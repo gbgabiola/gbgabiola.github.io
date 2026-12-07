@@ -5,7 +5,7 @@ export function GET() {
   return new Response(
     renderBlogFeed({
       origin: site.url,
-      title: site.brand + ' Blog',
+      title: site.brand + ' Articles',
       description:
         'Notes on building for the web and maintaining this portfolio.',
       posts,

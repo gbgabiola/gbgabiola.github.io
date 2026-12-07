@@ -1,0 +1,20 @@
+---
+import Layout from '@/layouts/Base.astro';
+import ArticleSearch from '@/components/blog/ArticleSearch.astro';
+import styles from '@/styles/blog.module.css';
+---
+
+<Layout
+  title="Search articles"
+  description="Find articles by title, summary, or topic."
+  noindex
+>
+  <div class={styles.column}>
+    <header class={styles.intro}>
+      <a href="/blog">← All articles</a>
+      <h1>Search articles</h1>
+      <p>Find a guide by technology or topic.</p>
+    </header>
+    <ArticleSearch />
+  </div>
+</Layout>

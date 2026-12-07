@@ -1,0 +1,163 @@
+---
+import { site } from '@/config/site';
+import { sitePath } from '@/lib/site-path';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const url = new URL(sitePath(Astro.url.pathname), site.url).href;
+const linkedIn = new URL('https://www.linkedin.com/sharing/share-offsite/');
+linkedIn.searchParams.set('url', url);
+const x = new URL('https://x.com/intent/tweet');
+x.searchParams.set('url', url);
+x.searchParams.set('text', title);
+---
+
+<section class="article-share" aria-label="Share this article" data-article-share data-url={url} data-title={title}>
+  <h2>Share this article</h2>
+  <div class="actions">
+    <button type="button" data-copy-link hidden>Copy link</button>
+    <a href={linkedIn.href} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn (opens in a new tab)">LinkedIn</a>
+    <a href={x.href} target="_blank" rel="noopener noreferrer" aria-label="Share on X (opens in a new tab)">X</a>
+    <button type="button" data-native-share hidden>Share</button>
+  </div>
+  <p class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div class="manual-copy" hidden>
+    <label>
+      Article link
+      <input type="url" value={url} readonly />
+    </label>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-article-share]').forEach((section) => {
+    const url = section.dataset.url;
+    const title = section.dataset.title;
+    const copy = section.querySelector<HTMLButtonElement>('[data-copy-link]');
+    const share = section.querySelector<HTMLButtonElement>('[data-native-share]');
+    const status = section.querySelector<HTMLElement>('[role="status"]');
+    const manual = section.querySelector<HTMLElement>('.manual-copy');
+    const input = manual?.querySelector<HTMLInputElement>('input');
+    if (!url || !title || !copy || !share || !status || !manual || !input) return;
+
+    let confirmation: ReturnType<typeof setTimeout> | undefined;
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      clearTimeout(confirmation);
+      status.textContent = '';
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(url);
+        manual.hidden = true;
+        status.textContent = 'Link copied.';
+        confirmation = setTimeout(() => { status.textContent = ''; }, 4000);
+      } catch {
+        manual.hidden = false;
+        input.focus();
+        input.select();
+        status.textContent = 'Copy unavailable. Select and copy the article link.';
+      }
+    });
+
+    if (typeof navigator.share === 'function') {
+      share.hidden = false;
+      share.addEventListener('click', async () => {
+        clearTimeout(confirmation);
+        status.textContent = '';
+        share.disabled = true;
+        try {
+          await navigator.share({ title, url });
+        } catch (error) {
+          if (!(error instanceof Error && error.name === 'AbortError')) {
+            status.textContent = 'Sharing unavailable. Copy the link or use a share link instead.';
+          }
+        } finally {
+          share.disabled = false;
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  .article-share {
+    max-width: 44rem;
+    margin-top: 1.25rem;
+  }
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .actions a,
+  button {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    color: var(--primary);
+    background: var(--surface);
+    font: inherit;
+    font-size: 0.875rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .actions a,
+  button:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .actions a:is(:hover, :focus-visible),
+  button:is(:hover, :focus-visible) {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  }
+
+  .status {
+    min-height: 1.5em;
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .status:empty {
+    min-height: 0;
+    margin: 0;
+  }
+
+  .manual-copy {
+    margin-top: 0.5rem;
+  }
+
+  label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 0.25rem;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    color: var(--foreground);
+    background: var(--surface);
+    font: inherit;
+  }
+</style>

@@ -1,0 +1,130 @@
+---
+import ArticleShare from './ArticleShare.astro';
+import BlogSupport from './BlogSupport.astro';
+import { blogTags, posts } from '@/content/posts';
+import { getRelatedArticles } from '@/lib/related-articles';
+
+interface Props {
+  title: string;
+  slug: string;
+}
+const { title, slug } = Astro.props;
+const related = getRelatedArticles(posts, slug);
+---
+
+<div class="article-end">
+  {related.length > 0 && (
+    <nav class="related-articles" aria-labelledby="related-articles-heading">
+      <h2 id="related-articles-heading">Related articles</h2>
+      <ul role="list">
+        {related.map(({ article, tag }) => (
+          <li>
+            <a href={`/blog/${article.slug}`}>
+              <strong>{article.title}</strong>
+              <span>{blogTags[tag]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+  <nav aria-label="More articles">
+    <a href="/blog">← All articles</a>
+    <a href="/blog/tags">Browse tags</a>
+    <a href="/feed.xml">Subscribe via RSS →</a>
+  </nav>
+  <ArticleShare title={title} />
+  <BlogSupport />
+</div>
+
+<style>
+  .article-end {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    max-width: 44rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  nav:not(.related-articles) {
+    grid-column: 1 / -1;
+    font-size: 0.875rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .related-articles {
+    grid-column: 1 / -1;
+  }
+
+  .related-articles h2 {
+    margin: 0 0 0.85rem;
+    font-size: 1.125rem;
+  }
+
+  .related-articles ul {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    list-style: disc;
+  }
+
+  .related-articles li + li {
+    margin-top: 0.7rem;
+  }
+
+  .related-articles li::marker {
+    color: var(--muted);
+  }
+
+  .related-articles a {
+    text-decoration: none;
+  }
+
+  .related-articles strong {
+    color: var(--foreground);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--border);
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+  }
+
+  .related-articles a:is(:hover, :focus-visible) strong {
+    color: var(--primary);
+    text-decoration-color: currentColor;
+  }
+
+  .related-articles span {
+    display: inline-block;
+    margin-inline-start: 0.5rem;
+    padding: 0.05rem 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 0.3rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .article-end :global(.article-share),
+  .article-end :global(.blog-support) {
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .article-end :global(.blog-support) {
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+
+  @media (max-width: 600px) {
+    .article-end {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

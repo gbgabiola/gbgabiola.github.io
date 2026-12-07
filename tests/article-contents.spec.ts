@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('article contents track scrolling, nested headings, and the end of the page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/blog/stop-process-on-port');
-  const contents = page.getByRole('navigation', { name: 'In this post' });
+  const contents = page.getByRole('navigation', { name: 'In this article' });
   const links = contents.getByRole('link');
   const current = contents.locator('[aria-current="location"]');
 
@@ -29,7 +29,7 @@ test('article contents track scrolling, nested headings, and the end of the page
 test('article contents respect deep links and native link navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/blog/preventing-duplicate-orders');
-  const contents = page.getByRole('navigation', { name: 'In this post' });
+  const contents = page.getByRole('navigation', { name: 'In this article' });
   const link = contents.getByRole('link', { name: 'Lock the cart to handle different keys', exact: true });
   const fragment = await link.getAttribute('href');
   await link.click();
@@ -52,7 +52,7 @@ test('article contents keep the active marker across themes and desktop resizing
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/blog/preventing-duplicate-orders');
   const sidebar = page.getByRole('complementary', { name: 'Article navigation' });
-  const contents = sidebar.getByRole('navigation', { name: 'In this post' });
+  const contents = sidebar.getByRole('navigation', { name: 'In this article' });
   const current = contents.locator('[aria-current="location"]');
   for (const theme of ['light', 'dark']) {
     await page.evaluate((value) => document.documentElement.dataset.theme = value, theme);

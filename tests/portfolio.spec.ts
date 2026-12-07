@@ -95,7 +95,7 @@ test('main navigation identifies the current page or blog section', async ({ pag
     ['About', '/about'],
     ['Works', '/works'],
     ['Contact', '/contact'],
-    ['Blog', '/blog'],
+    ['Articles', '/blog'],
   ]) {
     await nav.getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(path);
@@ -161,19 +161,19 @@ test('theme switch remains distinguishable with forced colors and reduced motion
   }
 });
 
-test('blog posts link to the author, headings, and tag archives', async ({ page }) => {
+test('articles link to the author, headings, and tag archives', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/blog/ssh-agent-windows-git-bash');
 
   const article = page.getByRole('article');
   await expect(article.getByRole('link', { name: 'gbgabiola' })).toHaveAttribute('href', '/about');
-  await expect(article.getByRole('link', { name: 'All posts', exact: false })).toHaveAttribute('href', '/blog');
+  await expect(article.getByRole('link', { name: 'All articles', exact: false })).toHaveAttribute('href', '/blog');
 
   const breadcrumb = article.getByRole('navigation', { name: 'Breadcrumb' });
   await expect(breadcrumb.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
   await expect(breadcrumb.getByRole('link', { name: 'Tags' })).toHaveAttribute('href', '/blog/tags');
   const sidebar = article.getByRole('complementary', { name: 'Article navigation' });
-  const contents = sidebar.getByRole('navigation', { name: 'In this post' });
+  const contents = sidebar.getByRole('navigation', { name: 'In this article' });
   const opening = article.getByRole('heading', { name: 'Introduction', exact: true });
   await expect(sidebar).toBeHidden();
   await expect(opening).toBeVisible();
@@ -184,7 +184,7 @@ test('blog posts link to the author, headings, and tag archives', async ({ page 
   await expect(contents.getByRole('list')).toHaveCSS('list-style-type', 'none');
   await expect(contents.getByRole('link', { name: 'Introduction', exact: true }))
     .toHaveAttribute('href', '#post-introduction');
-  const backLink = sidebar.getByRole('link', { name: 'All posts', exact: false });
+  const backLink = sidebar.getByRole('link', { name: 'All articles', exact: false });
   const title = article.getByRole('heading', { level: 1 });
   const repeatedTitle = sidebar.getByText(await title.innerText(), { exact: true });
   await expect(backLink).toHaveAttribute('href', '/blog');
@@ -213,7 +213,7 @@ test('blog posts link to the author, headings, and tag archives', async ({ page 
 
   await article.locator('header').getByRole('link', { name: 'Git', exact: true }).click();
   await expect(page).toHaveURL('/blog/tags/git');
-  await expect(page.getByRole('heading', { name: 'Posts tagged Git' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Articles tagged Git' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ensuring Persistent SSH-Agent on Windows with Git Bash' }))
     .toHaveAttribute('href', '/blog/ssh-agent-windows-git-bash');
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Tags' }).click();
