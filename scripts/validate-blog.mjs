@@ -20,6 +20,7 @@ export function validateBlog(posts, blogTags, markdownFiles) {
     const label = 'Post ' + JSON.stringify(slug);
 
     if (slugPattern.test(slug)) {
+      if (slug === 'search' || slug === 'tags') errors.push(label + ': reserved article slug');
       const filename = slug + '.md';
       if (expectedFiles.has(filename)) errors.push(label + ': duplicate slug');
       expectedFiles.add(filename);

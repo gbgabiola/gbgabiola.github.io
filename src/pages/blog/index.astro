@@ -1,8 +1,7 @@
 ---
 import Layout from '@/layouts/Base.astro';
-import PostList from '@/components/blog/PostList.astro';
+import ArticleSearch from '@/components/blog/ArticleSearch.astro';
 import BlogSupport from '@/components/blog/BlogSupport.astro';
-import { posts } from '@/content/posts';
 import styles from '@/styles/blog.module.css';
 ---
 
@@ -18,7 +17,7 @@ import styles from '@/styles/blog.module.css';
       <span aria-hidden="true"> · </span>
       <a href="/feed.xml">RSS feed</a>
     </header>
-    <PostList posts={posts} />
+    <ArticleSearch />
     <BlogSupport variant="index" />
   </div>
 </Layout>

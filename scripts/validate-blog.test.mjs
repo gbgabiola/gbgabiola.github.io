@@ -80,3 +80,10 @@ test('reports malformed frontmatter fields without throwing', () => {
     ],
   );
 });
+
+test('article slugs cannot shadow search or tag routes', () => {
+  for (const slug of ['search', 'tags']) {
+    const errors = validateBlog([{ ...post, slug }], tags, new Map([[slug + '.md', '## Setup']]));
+    assert.deepEqual(errors, ['Post "' + slug + '": reserved article slug']);
+  }
+});

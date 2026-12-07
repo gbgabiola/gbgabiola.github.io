@@ -3,6 +3,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Layout from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/blog/Breadcrumbs.astro';
 import ArticleFooter from '@/components/blog/ArticleFooter.astro';
+import ArticleSearch from '@/components/blog/ArticleSearch.astro';
 import { blogTags, formatPostDate } from '@/content/posts';
 import { site } from '@/config/site';
 import styles from '@/styles/blog.module.css';
@@ -21,6 +22,7 @@ const { Content } = await render(entry);
 ---
 
 <Layout title={post.title} description={post.summary}>
+  <ArticleSearch mode="dialog" />
   <article class={styles.article}>
     <header class={`${styles.column} ${styles.intro}`}>
       <a href="/blog" class={styles.mobileBack}>

@@ -11,7 +11,7 @@
     "validate:blog": "node scripts/validate-blog.mjs",
     "start": "node scripts/serve.mjs",
     "lint": "eslint .",
-    "test:content": "node --test scripts/related-articles.test.mjs scripts/validate-blog.test.mjs scripts/article-sections.test.mjs scripts/site-url.test.mjs",
+    "test:content": "node --test scripts/article-search.test.mjs scripts/related-articles.test.mjs scripts/validate-blog.test.mjs scripts/article-sections.test.mjs scripts/site-url.test.mjs",
     "test:smoke": "node scripts/smoke.mjs",
     "typecheck": "astro check",
     "test:browser": "playwright test",
