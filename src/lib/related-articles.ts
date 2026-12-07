@@ -27,6 +27,6 @@ export function getRelatedArticles(articles: readonly Article[], slug: string) {
     .sort((a, b) => b.score - a.score ||
       b.article.date.localeCompare(a.article.date) ||
       a.article.slug.localeCompare(b.article.slug))
-    .slice(0, 2)
+    .slice(0, 3)
     .map(({ article, sharedTags }) => ({ article, tag: sharedTags[0] }));
 }

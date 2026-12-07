@@ -17,14 +17,14 @@ test('specific tag matches outrank broad matches and never suggest the current a
   assert.deepEqual(articles, before);
 });
 
-test('more shared specific tags rank first and the result is capped at two', () => {
+test('more shared specific tags rank first and the result is capped at three', () => {
   const articles = [
     article('checkout', ['nestjs', 'prisma', 'postgresql']),
     article('one', ['nestjs']),
     article('two', ['nestjs', 'prisma']),
     article('three', ['nestjs', 'prisma', 'postgresql']),
   ];
-  assert.deepEqual(getRelatedArticles(articles, 'checkout').map(({ article }) => article.slug), ['three', 'two']);
+  assert.deepEqual(getRelatedArticles(articles, 'checkout').map(({ article }) => article.slug), ['three', 'two', 'one']);
 });
 
 test('equally relevant matches prefer newer dates then stable slug order', () => {
@@ -34,7 +34,7 @@ test('equally relevant matches prefer newer dates then stable slug order', () =>
     article('z', ['git']),
     article('a', ['git']),
   ];
-  assert.deepEqual(getRelatedArticles(articles, 'current').map(({ article }) => article.slug), ['a', 'z']);
+  assert.deepEqual(getRelatedArticles(articles, 'current').map(({ article }) => article.slug), ['a', 'z', 'older']);
 });
 
 test('zero or one match returns only relevant articles without unrelated fallback', () => {

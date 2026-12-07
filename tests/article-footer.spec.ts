@@ -44,7 +44,7 @@ test('article-end links work on mobile without extending the global footer', asy
   await expect(page.getByRole('contentinfo').getByRole('link', { name: /Explore|Connect|RSS/ })).toHaveCount(0);
 });
 
-test('related cards share a topic, exclude the current article, and work on mobile', async ({ page }) => {
+test('related links share a topic, exclude the current article, and work on mobile', async ({ page }) => {
   for (const post of posts) {
     await page.goto('/blog/' + post.slug);
     const navigation = page.getByRole('navigation', { name: 'Related articles' });
@@ -56,7 +56,7 @@ test('related cards share a topic, exclude the current article, and work on mobi
     }
     await expect(navigation).toHaveCount(1);
     const cards = navigation.getByRole('link');
-    await expect(cards).toHaveCount(Math.min(2, candidates.length));
+    await expect(cards).toHaveCount(Math.min(3, candidates.length));
     for (const card of await cards.all()) {
       const href = await card.getAttribute('href');
       const target = candidates.find((candidate) => href === '/blog/' + candidate.slug);
@@ -81,7 +81,7 @@ test('related cards share a topic, exclude the current article, and work on mobi
   await expect(page).toHaveURL(href!);
 });
 
-test('article cards distinguish labels and titles and respond to hover and keyboard focus', async ({ page }) => {
+test('related links distinguish tags and titles and respond to hover and keyboard focus', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/blog/cloudflare-tunnel-guide');
   const navigation = page.getByRole('navigation', { name: 'Related articles' });
@@ -94,9 +94,9 @@ test('article cards distinguish labels and titles and respond to hover and keybo
   const labelColor = await label.evaluate((element) => getComputedStyle(element).color);
   const titleColor = await title.evaluate((element) => getComputedStyle(element).color);
   expect(titleColor).not.toBe(labelColor);
-  const border = await card.evaluate((element) => getComputedStyle(element).borderTopColor);
+  const originalTitleColor = await title.evaluate((element) => getComputedStyle(element).color);
   await card.hover();
-  await expect.poll(() => card.evaluate((element) => getComputedStyle(element).borderTopColor)).not.toBe(border);
+  await expect.poll(() => title.evaluate((element) => getComputedStyle(element).color)).not.toBe(originalTitleColor);
   await page.mouse.move(0, 0);
   await card.focus();
   await page.keyboard.press('Tab');
