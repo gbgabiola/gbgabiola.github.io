@@ -1,36 +1,32 @@
 ---
 import ArticleShare from './ArticleShare.astro';
 import BlogSupport from './BlogSupport.astro';
-import { posts } from '@/content/posts';
-import { getAdjacentArticles } from '@/lib/article-navigation';
+import { blogTags, posts } from '@/content/posts';
+import { getRelatedArticles } from '@/lib/related-articles';
 
 interface Props {
   title: string;
   slug: string;
 }
 const { title, slug } = Astro.props;
-const { previous, next } = getAdjacentArticles(posts, slug);
+const related = getRelatedArticles(posts, slug);
 ---
 
 <div class="article-end">
-  {(previous || next) && (
-    <nav class="adjacent-articles" aria-label="Adjacent articles">
-      {previous && (
-        <a href={`/blog/${previous.slug}`} rel="prev">
-          <span>← Previous article</span>
-          <strong>{previous.title}</strong>
+  {related.length > 0 && (
+    <nav class="related-articles" aria-labelledby="related-articles-heading">
+      <h2 id="related-articles-heading">Related articles</h2>
+      {related.map(({ article, tag }) => (
+        <a href={`/blog/${article.slug}`}>
+          <span>{blogTags[tag]}</span>
+          <strong>{article.title}</strong>
         </a>
-      )}
-      {next && (
-        <a class="next" href={`/blog/${next.slug}`} rel="next">
-          <span>Next article →</span>
-          <strong>{next.title}</strong>
-        </a>
-      )}
+      ))}
     </nav>
   )}
   <nav aria-label="More articles">
     <a href="/blog">← All articles</a>
+    <a href="/blog/tags">Browse tags</a>
     <a href="/feed.xml">Subscribe via RSS →</a>
   </nav>
   <ArticleShare title={title} />
@@ -48,7 +44,7 @@ const { previous, next } = getAdjacentArticles(posts, slug);
     border-top: 1px solid var(--border);
   }
 
-  nav:not(.adjacent-articles) {
+  nav:not(.related-articles) {
     grid-column: 1 / -1;
     font-size: 0.875rem;
     display: flex;
@@ -57,14 +53,20 @@ const { previous, next } = getAdjacentArticles(posts, slug);
     gap: 0.5rem 1.5rem;
   }
 
-  .adjacent-articles {
+  .related-articles {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
   }
 
-  .adjacent-articles a {
+  .related-articles h2 {
+    grid-column: 1 / -1;
+    margin: 0 0 0.2rem;
+    font-size: 1.125rem;
+  }
+
+  .related-articles a {
     min-width: 0;
     padding: 1rem;
     border: 1px solid var(--border);
@@ -74,16 +76,20 @@ const { previous, next } = getAdjacentArticles(posts, slug);
     transition: border-color 150ms ease, background-color 150ms ease;
   }
 
-  .adjacent-articles a:is(:hover, :focus-visible) {
+  .related-articles a:only-of-type {
+    grid-column: 1 / -1;
+  }
+
+  .related-articles a:is(:hover, :focus-visible) {
     border-color: var(--primary);
     background: color-mix(in srgb, var(--primary) 6%, var(--surface));
   }
 
-  .adjacent-articles a:is(:hover, :focus-visible) strong {
+  .related-articles a:is(:hover, :focus-visible) strong {
     color: var(--primary);
   }
 
-  .adjacent-articles span {
+  .related-articles span {
     display: block;
     color: var(--muted);
     font-size: 0.75rem;
@@ -92,7 +98,7 @@ const { previous, next } = getAdjacentArticles(posts, slug);
     text-transform: uppercase;
   }
 
-  .adjacent-articles strong {
+  .related-articles strong {
     display: block;
     margin-top: 0.6rem;
     color: var(--foreground);
@@ -114,20 +120,10 @@ const { previous, next } = getAdjacentArticles(posts, slug);
     background: var(--surface);
   }
 
-  .next {
-    grid-column: 2;
-    text-align: end;
-  }
-
   @media (max-width: 600px) {
     .article-end,
-    .adjacent-articles {
+    .related-articles {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .next {
-      grid-column: 1;
-      text-align: start;
     }
   }
 </style>

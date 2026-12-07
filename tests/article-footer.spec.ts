@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { posts } from '../src/content/posts';
+import { blogTags, posts } from '../src/content/posts';
 
 test.use({ javaScriptEnabled: false });
 
@@ -21,8 +21,13 @@ test('every article ends with discovery links, sharing, and support under one di
     await expect(support).toHaveCSS('border-top-width', '0px');
     expect(await footer.evaluate((element) => {
       const parts = Array.from(element.querySelectorAll(':scope > nav, :scope > section'));
-      return parts.map((part) => part.getAttribute('aria-label'));
-    })).toEqual(['Adjacent articles', 'More articles', 'Share this article', 'Support the blog']);
+      return parts.map((part) => part.getAttribute('aria-label') ??
+        document.getElementById(part.getAttribute('aria-labelledby') ?? '')?.textContent);
+    })).toEqual([
+      ...(posts.some((candidate) => candidate.slug !== post.slug &&
+        candidate.tags.some((tag) => post.tags.includes(tag))) ? ['Related articles'] : []),
+      'More articles', 'Share this article', 'Support the blog',
+    ]);
   }
 });
 
@@ -39,45 +44,48 @@ test('article-end links work on mobile without extending the global footer', asy
   await expect(page.getByRole('contentinfo').getByRole('link', { name: /Explore|Connect|RSS/ })).toHaveCount(0);
 });
 
-test('previous and next links use article titles and hide unavailable directions', async ({ page }) => {
-  const ordered = [...posts].sort((a, b) => a.date.localeCompare(b.date) || a.slug.localeCompare(b.slug));
-  for (const [index, post] of ordered.entries()) {
+test('related cards share a topic, exclude the current article, and work on mobile', async ({ page }) => {
+  for (const post of posts) {
     await page.goto('/blog/' + post.slug);
-    const navigation = page.getByRole('navigation', { name: 'Adjacent articles' });
-    const previous = navigation.getByRole('link', { name: /Previous article/ });
-    const next = navigation.getByRole('link', { name: /Next article/ });
-    if (index > 0) {
-      await expect(previous).toHaveAttribute('href', '/blog/' + ordered[index - 1].slug);
-      await expect(previous).toContainText(ordered[index - 1].title);
-    } else {
-      await expect(previous).toHaveCount(0);
+    const navigation = page.getByRole('navigation', { name: 'Related articles' });
+    const candidates = posts.filter((candidate) => candidate.slug !== post.slug &&
+      candidate.tags.some((tag) => post.tags.includes(tag)));
+    if (!candidates.length) {
+      await expect(navigation).toHaveCount(0);
+      continue;
     }
-    if (index < ordered.length - 1) {
-      await expect(next).toHaveAttribute('href', '/blog/' + ordered[index + 1].slug);
-      await expect(next).toContainText(ordered[index + 1].title);
-    } else {
-      await expect(next).toHaveCount(0);
+    await expect(navigation).toHaveCount(1);
+    const cards = navigation.getByRole('link');
+    await expect(cards).toHaveCount(Math.min(2, candidates.length));
+    for (const card of await cards.all()) {
+      const href = await card.getAttribute('href');
+      const target = candidates.find((candidate) => href === '/blog/' + candidate.slug);
+      if (!target) throw new Error('Unrelated article suggested: ' + href);
+      await expect(card).toContainText(target.title);
+      const shared = target.tags.filter((tag) => post.tags.includes(tag)).map((tag) => blogTags[tag]);
+      expect(shared).toContain((await card.locator('span').textContent())?.trim());
     }
+    await expect(page.getByRole('navigation', { name: 'More articles' })
+      .getByRole('link', { name: 'Browse tags', exact: true })).toHaveAttribute('href', '/blog/tags');
   }
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('/blog/' + ordered[1].slug);
-  const navigation = page.getByRole('navigation', { name: 'Adjacent articles' });
-  const previous = navigation.getByRole('link', { name: /Previous article/ });
-  const next = navigation.getByRole('link', { name: /Next article/ });
-  const first = await previous.boundingBox();
-  const second = await next.boundingBox();
-  if (!first || !second) throw new Error('Article navigation is missing');
+  await page.goto('/blog/cloudflare-tunnel-guide');
+  const cards = page.getByRole('navigation', { name: 'Related articles' }).getByRole('link');
+  const first = await cards.nth(0).boundingBox();
+  const second = await cards.nth(1).boundingBox();
+  if (!first || !second) throw new Error('Related articles are missing');
   expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await next.click();
-  await expect(page).toHaveURL('/blog/' + ordered[2].slug);
+  const href = await cards.first().getAttribute('href');
+  await cards.first().click();
+  await expect(page).toHaveURL(href!);
 });
 
 test('article cards distinguish labels and titles and respond to hover and keyboard focus', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/blog/cloudflare-tunnel-guide');
-  const navigation = page.getByRole('navigation', { name: 'Adjacent articles' });
-  const card = navigation.getByRole('link', { name: /Previous article/ });
+  const navigation = page.getByRole('navigation', { name: 'Related articles' });
+  const card = navigation.getByRole('link').first();
   const label = card.locator('span');
   const title = card.locator('strong');
   const labelSize = await label.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
