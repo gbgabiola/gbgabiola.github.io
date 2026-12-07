@@ -52,7 +52,7 @@ export default function articleLayout() {
                 type: 'element',
                 tagName: 'h2',
                 properties: { id: contentsHeading },
-                children: [{ type: 'text', value: 'In this post' }],
+                children: [{ type: 'text', value: 'In this article' }],
               },
               sectionList(sections),
             ],
@@ -87,7 +87,7 @@ export default function articleLayout() {
             type: 'element',
             tagName: 'a',
             properties: { href: '/blog' },
-            children: [{ type: 'text', value: '← All posts' }],
+            children: [{ type: 'text', value: '← All articles' }],
           },
           {
             type: 'element',

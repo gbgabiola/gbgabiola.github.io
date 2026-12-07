@@ -15,12 +15,12 @@ const routes = [
   ['/about', 'About', 'Professional Experience'],
   ['/works', 'Works', 'Caffeinawa'],
   ['/contact', 'Contact', 'mailto:gbgabiola@gmail.com'],
-  ['/blog', 'Blog', 'Notes on building for the web'],
-  ['/blog/tags', 'Blog tags', 'Tags'],
+  ['/blog', 'Articles', 'Notes on building for the web'],
+  ['/blog/tags', 'Article tags', 'Tags'],
   ...posts.map(({ slug, title }) => [`/blog/${slug}`, title, title]),
   ...Object.entries(blogTags).map(([tag, label]) => [
     `/blog/tags/${tag}`,
-    `Posts tagged ${label}`,
+    `Articles tagged ${label}`,
     posts.find((post) => post.tags.includes(tag))?.title,
   ]),
 ];

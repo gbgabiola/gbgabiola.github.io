@@ -24,7 +24,7 @@ const { Content } = await render(entry);
   <article class={styles.article}>
     <header class={`${styles.column} ${styles.intro}`}>
       <a href="/blog" class={styles.mobileBack}>
-        ← All posts
+        ← All articles
       </a>
       <Breadcrumbs />
       <h1>{post.title}</h1>
@@ -49,7 +49,7 @@ const { Content } = await render(entry);
       <Content />
     </div>
   </article>
-  <ArticleFooter title={post.title} />
+  <ArticleFooter title={post.title} slug={entry.id} />
 </Layout>
 <script>
   import '@/scripts/article-contents';

@@ -1,14 +1,34 @@
 ---
 import ArticleShare from './ArticleShare.astro';
 import BlogSupport from './BlogSupport.astro';
+import { posts } from '@/content/posts';
+import { getAdjacentArticles } from '@/lib/article-navigation';
 
 interface Props {
   title: string;
+  slug: string;
 }
-const { title } = Astro.props;
+const { title, slug } = Astro.props;
+const { previous, next } = getAdjacentArticles(posts, slug);
 ---
 
 <div class="article-end">
+  {(previous || next) && (
+    <nav class="adjacent-articles" aria-label="Adjacent articles">
+      {previous && (
+        <a href={`/blog/${previous.slug}`} rel="prev">
+          <span>← Previous article</span>
+          <strong>{previous.title}</strong>
+        </a>
+      )}
+      {next && (
+        <a class="next" href={`/blog/${next.slug}`} rel="next">
+          <span>Next article →</span>
+          <strong>{next.title}</strong>
+        </a>
+      )}
+    </nav>
+  )}
   <nav aria-label="More articles">
     <a href="/blog">← All articles</a>
     <a href="/feed.xml">Subscribe via RSS →</a>
@@ -25,10 +45,50 @@ const { title } = Astro.props;
     border-top: 1px solid var(--border);
   }
 
-  nav {
+  nav:not(.adjacent-articles) {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem 1.5rem;
+  }
+
+  .adjacent-articles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .adjacent-articles a {
+    min-width: 0;
+  }
+
+  .adjacent-articles span {
+    display: block;
+    font-size: 0.875rem;
+  }
+
+  .adjacent-articles strong {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .next {
+    grid-column: 2;
+    text-align: end;
+  }
+
+  @media (max-width: 600px) {
+    .adjacent-articles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .next {
+      grid-column: 1;
+      text-align: start;
+    }
   }
 </style>

@@ -13,7 +13,7 @@ export const site = {
   navigation: [
     { href: '/about', label: 'About' },
     { href: '/works', label: 'Works' },
-    { href: '/blog', label: 'Blog' },
+    { href: '/blog', label: 'Articles' },
     { href: '/contact', label: 'Contact' },
   ],
 };

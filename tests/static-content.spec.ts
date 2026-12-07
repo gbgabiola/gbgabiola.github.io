@@ -27,7 +27,7 @@ test('portfolio navigation and every article remain readable without JavaScript'
       'href',
       siteUrl + '/blog/' + post.slug,
     );
-    const contents = page.getByRole('navigation', { name: 'In this post' });
+    const contents = page.getByRole('navigation', { name: 'In this article' });
     for (const link of await contents.getByRole('link').all()) {
       const fragment = await link.getAttribute('href');
       expect(fragment).toMatch(/^#post-/);
