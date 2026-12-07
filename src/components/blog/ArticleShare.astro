@@ -84,9 +84,7 @@ x.searchParams.set('text', title);
 <style>
   .article-share {
     max-width: 44rem;
-    margin-top: 3rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--border);
+    margin-top: 1.25rem;
   }
 
   h2 {
@@ -120,6 +118,11 @@ x.searchParams.set('text', title);
     margin: 0.5rem 0 0;
     color: var(--muted);
     font-size: 0.875rem;
+  }
+
+  .status:empty {
+    min-height: 0;
+    margin: 0;
   }
 
   .manual-copy {

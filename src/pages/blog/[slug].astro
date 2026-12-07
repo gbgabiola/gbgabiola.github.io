@@ -2,8 +2,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Layout from '@/layouts/Base.astro';
 import Breadcrumbs from '@/components/blog/Breadcrumbs.astro';
-import ArticleShare from '@/components/blog/ArticleShare.astro';
-import BlogSupport from '@/components/blog/BlogSupport.astro';
+import ArticleFooter from '@/components/blog/ArticleFooter.astro';
 import { blogTags, formatPostDate } from '@/content/posts';
 import { site } from '@/config/site';
 import styles from '@/styles/blog.module.css';
@@ -50,8 +49,7 @@ const { Content } = await render(entry);
       <Content />
     </div>
   </article>
-  <ArticleShare title={post.title} />
-  <BlogSupport />
+  <ArticleFooter title={post.title} />
 </Layout>
 <script>
   import '@/scripts/article-contents';

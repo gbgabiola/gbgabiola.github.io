@@ -9,7 +9,7 @@ const { variant = 'article' } = Astro.props;
 const supportUrl = site.supportUrl;
 ---
 
-<section class="blog-support" aria-label="Support the blog">
+<section class:list={['blog-support', { 'index-support': variant === 'index' }]} aria-label="Support the blog">
   <p>
     {
       variant === 'article' ? (
@@ -31,6 +31,10 @@ const supportUrl = site.supportUrl;
 <style>
   .blog-support {
     max-width: 44rem;
+    margin-top: 1.25rem;
+  }
+
+  .index-support {
     margin-top: 3rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--border);
