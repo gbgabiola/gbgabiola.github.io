@@ -10,19 +10,12 @@ const supportUrl = site.supportUrl;
 ---
 
 <section class:list={['blog-support', { 'index-support': variant === 'index' }]} aria-label="Support the blog">
-  <p>
-    {
-      variant === 'article' ? (
-        <>
-          <strong>Found this helpful?</strong> You can <a href={supportUrl}>buy me a coffee</a> to support more practical guides.
-        </>
-      ) : (
-        <>
-          Enjoy the guides? <a href={supportUrl}>Support the blog</a>.
-        </>
-      )
-    }
-  </p>
+  <p class="support-title"><strong>{variant === 'article' ? 'Found this helpful?' : 'Enjoy the guides?'}</strong></p>
+  <p class="support-copy">Support more practical guides and independent writing.</p>
+  <a class="support-link" href={supportUrl}>
+    {variant === 'article' ? 'Buy me a coffee' : 'Support the blog'}
+    <span aria-hidden="true">↗</span>
+  </a>
   <p class="sponsorship">
     Interested in sponsoring a guide? <a href="/contact">Get in touch</a>.
   </p>
@@ -42,6 +35,38 @@ const supportUrl = site.supportUrl;
 
   p {
     margin: 0;
+  }
+
+  .support-title {
+    font-size: 1.125rem;
+  }
+
+  .support-copy {
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .support-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    margin-top: 0.8rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    color: var(--primary);
+    background: var(--background);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .support-link:is(:hover, :focus-visible) {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 8%, var(--background));
   }
 
   .sponsorship {

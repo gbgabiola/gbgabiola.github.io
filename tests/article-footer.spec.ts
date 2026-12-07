@@ -72,3 +72,32 @@ test('previous and next links use article titles and hide unavailable directions
   await next.click();
   await expect(page).toHaveURL('/blog/' + ordered[2].slug);
 });
+
+test('article cards distinguish labels and titles and respond to hover and keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/blog/cloudflare-tunnel-guide');
+  const navigation = page.getByRole('navigation', { name: 'Adjacent articles' });
+  const card = navigation.getByRole('link', { name: /Previous article/ });
+  const label = card.locator('span');
+  const title = card.locator('strong');
+  const labelSize = await label.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  const titleSize = await title.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+  expect(titleSize).toBeGreaterThan(labelSize);
+  const labelColor = await label.evaluate((element) => getComputedStyle(element).color);
+  const titleColor = await title.evaluate((element) => getComputedStyle(element).color);
+  expect(titleColor).not.toBe(labelColor);
+  const border = await card.evaluate((element) => getComputedStyle(element).borderTopColor);
+  await card.hover();
+  await expect.poll(() => card.evaluate((element) => getComputedStyle(element).borderTopColor)).not.toBe(border);
+  await page.mouse.move(0, 0);
+  await card.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(card).toBeFocused();
+  await expect.poll(() => card.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe('solid');
+  const articleLink = page.locator('.article-body a').first();
+  const originalColor = await articleLink.evaluate((element) => getComputedStyle(element).color);
+  await articleLink.hover();
+  await expect.poll(() => articleLink.evaluate((element) => getComputedStyle(element).color))
+    .not.toBe(originalColor);
+});

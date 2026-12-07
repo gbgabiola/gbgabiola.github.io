@@ -16,7 +16,7 @@ test('blog index and every article link to support and sponsorship without JavaS
     await page.goto('/blog/' + post.slug);
     await expect(support).toHaveCount(1);
     await expect(support).toContainText('Found this helpful?');
-    await expect(support.getByRole('link', { name: 'buy me a coffee', exact: true }))
+    await expect(support.getByRole('link', { name: 'Buy me a coffee', exact: true }))
       .toHaveAttribute('href', 'https://buymeacoffee.com/gbgabiola');
     await expect(support.getByRole('link', { name: 'Get in touch', exact: true }))
       .toHaveAttribute('href', '/contact');

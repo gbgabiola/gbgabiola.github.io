@@ -61,6 +61,11 @@
   a {
     color: var(--primary);
     text-underline-offset: 0.2em;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+  }
+  a:is(:hover, :focus-visible) {
+    color: color-mix(in srgb, var(--primary) 75%, var(--foreground));
+    text-decoration-thickness: 0.12em;
   }
   :focus-visible {
     outline: 3px solid var(--primary);

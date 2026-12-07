@@ -39,6 +39,9 @@ const { previous, next } = getAdjacentArticles(posts, slug);
 
 <style>
   .article-end {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
     max-width: 44rem;
     margin-top: 3rem;
     padding-top: 1.25rem;
@@ -46,6 +49,8 @@ const { previous, next } = getAdjacentArticles(posts, slug);
   }
 
   nav:not(.adjacent-articles) {
+    grid-column: 1 / -1;
+    font-size: 0.875rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -53,27 +58,60 @@ const { previous, next } = getAdjacentArticles(posts, slug);
   }
 
   .adjacent-articles {
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 2rem;
-    margin-bottom: 1.5rem;
+    gap: 0.75rem;
   }
 
   .adjacent-articles a {
     min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    text-decoration: none;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .adjacent-articles a:is(:hover, :focus-visible) {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  }
+
+  .adjacent-articles a:is(:hover, :focus-visible) strong {
+    color: var(--primary);
   }
 
   .adjacent-articles span {
     display: block;
-    font-size: 0.875rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
   .adjacent-articles strong {
     display: block;
-    margin-top: 0.3rem;
-    font-size: 1rem;
+    margin-top: 0.6rem;
+    color: var(--foreground);
+    font-size: 1.0625rem;
     font-weight: 600;
     line-height: 1.45;
+    transition: color 150ms ease;
+  }
+
+  .article-end :global(.article-share),
+  .article-end :global(.blog-support) {
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .article-end :global(.blog-support) {
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background: var(--surface);
   }
 
   .next {
@@ -82,6 +120,7 @@ const { previous, next } = getAdjacentArticles(posts, slug);
   }
 
   @media (max-width: 600px) {
+    .article-end,
     .adjacent-articles {
       grid-template-columns: minmax(0, 1fr);
     }
