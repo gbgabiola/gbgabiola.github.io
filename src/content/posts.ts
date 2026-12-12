@@ -4,6 +4,7 @@ import matter from 'gray-matter';
 
 export const blogTags = {
   accessibility: 'Accessibility',
+  astro: 'Astro',
   cloudflare: 'Cloudflare',
   'command-line': 'Command line',
   deployment: 'Deployment',
@@ -20,6 +21,7 @@ export const blogTags = {
   paymongo: 'PayMongo',
   postgresql: 'PostgreSQL',
   prisma: 'Prisma',
+  search: 'Search',
   ssh: 'SSH',
   theming: 'Theming',
   windows: 'Windows',
