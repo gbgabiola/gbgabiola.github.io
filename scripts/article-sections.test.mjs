@@ -68,7 +68,10 @@ test('keeps a leading H3 at the root and groups later H3s under the nearest H2',
 test('keeps the distinct fragment IDs assigned to duplicate heading labels', () => {
   const root = {
     type: 'root',
-    children: [element('h2', [text('Overview')]), element('h2', [text('Overview')])],
+    children: [
+      element('h2', [text('Overview')]),
+      element('h2', [text('Overview')]),
+    ],
   };
   rehypeSlug({ prefix: 'post-' })(root);
 
@@ -82,17 +85,25 @@ test('turns formatted heading elements into a plain-text label', () => {
   const root = {
     type: 'root',
     children: [
-      element('h2', [
-        text('  Using '),
-        element('code', [text('git')]),
-        text(' with '),
-        element('em', [text('SSH')]),
-        text('  '),
-      ], { id: 'post-using-git-with-ssh' }),
+      element(
+        'h2',
+        [
+          text('  Using '),
+          element('code', [text('git')]),
+          text(' with '),
+          element('em', [text('SSH')]),
+          text('  '),
+        ],
+        { id: 'post-using-git-with-ssh' },
+      ),
     ],
   };
 
   assert.deepEqual(collectArticleSections(root), [
-    { id: 'post-using-git-with-ssh', title: 'Using git with SSH', children: [] },
+    {
+      id: 'post-using-git-with-ssh',
+      title: 'Using git with SSH',
+      children: [],
+    },
   ]);
 });

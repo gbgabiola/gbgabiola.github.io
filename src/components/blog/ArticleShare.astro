@@ -14,13 +14,37 @@ x.searchParams.set('url', url);
 x.searchParams.set('text', title);
 ---
 
-<section class="article-share" aria-label="Share this article" data-article-share data-url={url} data-title={title}>
+<section
+  class="article-share"
+  aria-label="Share this article"
+  data-article-share
+  data-url={url}
+  data-title={title}
+>
   <h2>Share this article</h2>
   <div class="actions">
-    <button type="button" data-copy-link hidden>Copy link</button>
-    <a href={linkedIn.href} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn (opens in a new tab)">LinkedIn</a>
-    <a href={x.href} target="_blank" rel="noopener noreferrer" aria-label="Share on X (opens in a new tab)">X</a>
-    <button type="button" data-native-share hidden>Share</button>
+    <button type="button" data-copy-link hidden>
+      Copy link
+    </button>
+    <a
+      href={linkedIn.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Share on LinkedIn (opens in a new tab)"
+    >
+      LinkedIn
+    </a>
+    <a
+      href={x.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Share on X (opens in a new tab)"
+    >
+      X
+    </a>
+    <button type="button" data-native-share hidden>
+      Share
+    </button>
   </div>
   <p class="status" role="status" aria-live="polite" aria-atomic="true"></p>
   <div class="manual-copy" hidden>
@@ -32,53 +56,63 @@ x.searchParams.set('text', title);
 </section>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-article-share]').forEach((section) => {
-    const url = section.dataset.url;
-    const title = section.dataset.title;
-    const copy = section.querySelector<HTMLButtonElement>('[data-copy-link]');
-    const share = section.querySelector<HTMLButtonElement>('[data-native-share]');
-    const status = section.querySelector<HTMLElement>('[role="status"]');
-    const manual = section.querySelector<HTMLElement>('.manual-copy');
-    const input = manual?.querySelector<HTMLInputElement>('input');
-    if (!url || !title || !copy || !share || !status || !manual || !input) return;
+  document
+    .querySelectorAll<HTMLElement>('[data-article-share]')
+    .forEach((section) => {
+      const url = section.dataset.url;
+      const title = section.dataset.title;
+      const copy = section.querySelector<HTMLButtonElement>('[data-copy-link]');
+      const share = section.querySelector<HTMLButtonElement>(
+        '[data-native-share]',
+      );
+      const status = section.querySelector<HTMLElement>('[role="status"]');
+      const manual = section.querySelector<HTMLElement>('.manual-copy');
+      const input = manual?.querySelector<HTMLInputElement>('input');
+      if (!url || !title || !copy || !share || !status || !manual || !input)
+        return;
 
-    let confirmation: ReturnType<typeof setTimeout> | undefined;
-    copy.hidden = false;
-    copy.addEventListener('click', async () => {
-      clearTimeout(confirmation);
-      status.textContent = '';
-      try {
-        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-        await navigator.clipboard.writeText(url);
-        manual.hidden = true;
-        status.textContent = 'Link copied.';
-        confirmation = setTimeout(() => { status.textContent = ''; }, 4000);
-      } catch {
-        manual.hidden = false;
-        input.focus();
-        input.select();
-        status.textContent = 'Copy unavailable. Select and copy the article link.';
-      }
-    });
-
-    if (typeof navigator.share === 'function') {
-      share.hidden = false;
-      share.addEventListener('click', async () => {
+      let confirmation: ReturnType<typeof setTimeout> | undefined;
+      copy.hidden = false;
+      copy.addEventListener('click', async () => {
         clearTimeout(confirmation);
         status.textContent = '';
-        share.disabled = true;
         try {
-          await navigator.share({ title, url });
-        } catch (error) {
-          if (!(error instanceof Error && error.name === 'AbortError')) {
-            status.textContent = 'Sharing unavailable. Copy the link or use a share link instead.';
-          }
-        } finally {
-          share.disabled = false;
+          if (!navigator.clipboard?.writeText)
+            throw new Error('Clipboard unavailable');
+          await navigator.clipboard.writeText(url);
+          manual.hidden = true;
+          status.textContent = 'Link copied.';
+          confirmation = setTimeout(() => {
+            status.textContent = '';
+          }, 4000);
+        } catch {
+          manual.hidden = false;
+          input.focus();
+          input.select();
+          status.textContent =
+            'Copy unavailable. Select and copy the article link.';
         }
       });
-    }
-  });
+
+      if (typeof navigator.share === 'function') {
+        share.hidden = false;
+        share.addEventListener('click', async () => {
+          clearTimeout(confirmation);
+          status.textContent = '';
+          share.disabled = true;
+          try {
+            await navigator.share({ title, url });
+          } catch (error) {
+            if (!(error instanceof Error && error.name === 'AbortError')) {
+              status.textContent =
+                'Sharing unavailable. Copy the link or use a share link instead.';
+            }
+          } finally {
+            share.disabled = false;
+          }
+        });
+      }
+    });
 </script>
 
 <style>
@@ -111,7 +145,9 @@ x.searchParams.set('text', title);
     font-size: 0.875rem;
     text-decoration: none;
     cursor: pointer;
-    transition: border-color 150ms ease, background-color 150ms ease;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
   }
 
   .actions a,

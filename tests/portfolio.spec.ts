@@ -16,7 +16,9 @@ const viewportSizes = [
 ];
 
 for (const viewport of viewportSizes) {
-  test(`Home and Contact fit at ${viewport.width}×${viewport.height}`, async ({ page }) => {
+  test(`Home and Contact fit at ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }) => {
     await page.setViewportSize(viewport);
 
     for (const path of ['/', '/contact']) {
@@ -26,13 +28,20 @@ for (const viewport of viewportSizes) {
         width: document.documentElement.scrollWidth,
         height: document.documentElement.scrollHeight,
       }));
-      expect(documentSize.width, `${path} document width`).toBeLessThanOrEqual(viewport.width);
-      expect(documentSize.height, `${path} document height`).toBeLessThanOrEqual(viewport.height);
+      expect(documentSize.width, `${path} document width`).toBeLessThanOrEqual(
+        viewport.width,
+      );
+      expect(
+        documentSize.height,
+        `${path} document height`,
+      ).toBeLessThanOrEqual(viewport.height);
     }
   });
 }
 
-test('footer links to Home, GitHub, and Contact without a version label', async ({ page }) => {
+test('footer links to Home, GitHub, and Contact without a version label', async ({
+  page,
+}) => {
   await page.goto('/contact');
   const footer = page.getByRole('contentinfo');
   const home = footer.getByRole('link', { name: 'gbgabiola' });
@@ -40,9 +49,16 @@ test('footer links to Home, GitHub, and Contact without a version label', async 
 
   await expect(footer).toContainText(/© 2018–\d{4} gbgabiola/);
   await expect(home).toHaveAttribute('href', '/');
-  await expect(links.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/gbgabiola');
-  await expect(links.getByRole('link', { name: 'Articles', exact: true })).toHaveAttribute('href', '/blog');
-  await expect(links.getByRole('link', { name: 'Get in touch' })).toHaveAttribute('href', '/contact');
+  await expect(links.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/gbgabiola',
+  );
+  await expect(
+    links.getByRole('link', { name: 'Articles', exact: true }),
+  ).toHaveAttribute('href', '/blog');
+  await expect(
+    links.getByRole('link', { name: 'Get in touch' }),
+  ).toHaveAttribute('href', '/contact');
   await expect(footer).not.toContainText(/Portfolio v\d+\.\d+\.\d+/);
 
   await home.click();
@@ -59,29 +75,41 @@ test('Contact shows icons and the original account names', async ({ page }) => {
     ['Twitter', '@gbgabiola'],
     ['GitHub', 'gbgabiola'],
   ]) {
-    await expect(contact.getByRole('link', { name: `${label}: ${username}` })).toHaveText(username);
+    await expect(
+      contact.getByRole('link', { name: `${label}: ${username}` }),
+    ).toHaveText(username);
   }
 });
 
-test('header navigation sits beside the theme switch and the brand returns home', async ({ page }) => {
+test('header navigation sits beside the theme switch and the brand returns home', async ({
+  page,
+}) => {
   await page.goto('/about');
   const header = page.getByRole('banner');
   const nav = header.getByRole('navigation', { name: 'Main navigation' });
   const brand = header.getByRole('link', { name: 'G home' });
   const theme = header.getByRole('button', { name: 'Dark mode' });
 
-  await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveCount(0);
-  for (const viewport of [{ width: 1280, height: 720 }, { width: 320, height: 568 }]) {
+  await expect(
+    nav.getByRole('link', { name: 'Home', exact: true }),
+  ).toHaveCount(0);
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 320, height: 568 },
+  ]) {
     await page.setViewportSize(viewport);
     const [brandBox, navBox, themeBox] = await Promise.all([
       brand.boundingBox(),
       nav.boundingBox(),
       theme.boundingBox(),
     ]);
-    if (!brandBox || !navBox || !themeBox) throw new Error('Header controls are missing');
+    if (!brandBox || !navBox || !themeBox)
+      throw new Error('Header controls are missing');
     expect(brandBox.x + brandBox.width).toBeLessThan(navBox.x);
     expect(navBox.x + navBox.width).toBeLessThan(themeBox.x);
-    expect(Math.abs(navBox.y + navBox.height / 2 - themeBox.y - themeBox.height / 2)).toBeLessThan(2);
+    expect(
+      Math.abs(navBox.y + navBox.height / 2 - themeBox.y - themeBox.height / 2),
+    ).toBeLessThan(2);
   }
 
   await brand.click();
@@ -89,7 +117,9 @@ test('header navigation sits beside the theme switch and the brand returns home'
   await expect(nav.locator('a[aria-current]')).toHaveCount(0);
 });
 
-test('header and footer links offer at least 24px touch targets on small screens', async ({ page }) => {
+test('header and footer links offer at least 24px touch targets on small screens', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
   const links = page.locator('nav[aria-label="Main navigation"] a, footer a');
@@ -97,14 +127,20 @@ test('header and footer links offer at least 24px touch targets on small screens
     elements.map((element) => {
       const { width, height } = element.getBoundingClientRect();
       return { name: element.textContent?.trim(), width, height };
-    }));
+    }),
+  );
   expect(sizes.length).toBeGreaterThan(0);
   for (const { name, width, height } of sizes) {
-    expect(Math.min(width, height), `${name} target size`).toBeGreaterThanOrEqual(24);
+    expect(
+      Math.min(width, height),
+      `${name} target size`,
+    ).toBeGreaterThanOrEqual(24);
   }
 });
 
-test('main navigation identifies the current page or blog section', async ({ page }) => {
+test('main navigation identifies the current page or blog section', async ({
+  page,
+}) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   const activeLink = nav.locator('a[aria-current]');
@@ -151,8 +187,14 @@ test('theme persists across navigation and reload', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('theme switch remains distinguishable with forced colors and reduced motion', async ({ page }) => {
-  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce', colorScheme: 'dark' });
+test('theme switch remains distinguishable with forced colors and reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({
+    forcedColors: 'active',
+    reducedMotion: 'reduce',
+    colorScheme: 'dark',
+  });
   await page.goto('/');
   const theme = page.getByRole('button', { name: 'Dark mode' });
 
@@ -180,7 +222,9 @@ test('theme switch remains distinguishable with forced colors and reduced motion
   }
 });
 
-test('articles link to the author, headings, and tag archives', async ({ page }) => {
+test('articles link to the author, headings, and tag archives', async ({
+  page,
+}) => {
   const post = posts.find(({ slug }) => slug === layoutFixture);
   if (!post) throw new Error(`Missing fixture article ${layoutFixture}`);
   const [firstTag] = post.tags;
@@ -188,51 +232,98 @@ test('articles link to the author, headings, and tag archives', async ({ page })
   await page.goto('/blog/' + post.slug);
 
   const article = page.getByRole('article');
-  await expect(article.getByRole('link', { name: 'gbgabiola' })).toHaveAttribute('href', '/about');
-  await expect(article.getByRole('link', { name: 'All articles', exact: false })).toHaveAttribute('href', '/blog');
+  await expect(
+    article.getByRole('link', { name: 'gbgabiola' }),
+  ).toHaveAttribute('href', '/about');
+  await expect(
+    article.getByRole('link', { name: 'All articles', exact: false }),
+  ).toHaveAttribute('href', '/blog');
 
   const breadcrumb = article.getByRole('navigation', { name: 'Breadcrumb' });
   await expect(breadcrumb.getByRole('link')).toHaveText(['Home', 'Articles']);
-  await expect(breadcrumb.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-  await expect(breadcrumb.getByRole('link', { name: 'Articles' })).toHaveAttribute('href', '/blog');
-  const sidebar = article.getByRole('complementary', { name: 'Article navigation' });
+  await expect(breadcrumb.getByRole('link', { name: 'Home' })).toHaveAttribute(
+    'href',
+    '/',
+  );
+  await expect(
+    breadcrumb.getByRole('link', { name: 'Articles' }),
+  ).toHaveAttribute('href', '/blog');
+  const sidebar = article.getByRole('complementary', {
+    name: 'Article navigation',
+  });
   const contents = sidebar.getByRole('navigation', { name: 'In this article' });
   const sectionLinks = contents.getByRole('link');
   const headings = article.locator('.article-body h2');
   const opening = headings.first();
   await expect(sidebar).toBeHidden();
   await expect(opening).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
 
   await page.setViewportSize({ width: 1280, height: 540 });
   await expect(contents).toBeVisible();
-  await expect(contents.getByRole('list').first()).toHaveCSS('list-style-type', 'none');
+  await expect(contents.getByRole('list').first()).toHaveCSS(
+    'list-style-type',
+    'none',
+  );
   const openingId = await opening.getAttribute('id');
   expect(openingId).toMatch(/^post-/);
-  await expect(sectionLinks.first()).toHaveText((await opening.innerText()).trim());
+  await expect(sectionLinks.first()).toHaveText(
+    (await opening.innerText()).trim(),
+  );
   await expect(sectionLinks.first()).toHaveAttribute('href', `#${openingId}`);
-  const backLink = sidebar.getByRole('link', { name: 'All articles', exact: false });
+  const backLink = sidebar.getByRole('link', {
+    name: 'All articles',
+    exact: false,
+  });
   const title = article.getByRole('heading', { level: 1 });
   await expect(title).toHaveText(post.title);
   const repeatedTitle = sidebar.getByText(post.title, { exact: true });
   await expect(backLink).toHaveAttribute('href', '/blog');
 
-  const [desktopSidebar, desktopOpening, desktopTitle, desktopBack, desktopRepeated, desktopContents] =
-    await Promise.all([sidebar, opening, title, backLink, repeatedTitle, contents].map((part) => part.boundingBox()));
-  if (!desktopSidebar || !desktopOpening || !desktopTitle || !desktopBack || !desktopRepeated || !desktopContents) {
+  const [
+    desktopSidebar,
+    desktopOpening,
+    desktopTitle,
+    desktopBack,
+    desktopRepeated,
+    desktopContents,
+  ] = await Promise.all(
+    [sidebar, opening, title, backLink, repeatedTitle, contents].map((part) =>
+      part.boundingBox(),
+    ),
+  );
+  if (
+    !desktopSidebar ||
+    !desktopOpening ||
+    !desktopTitle ||
+    !desktopBack ||
+    !desktopRepeated ||
+    !desktopContents
+  ) {
     throw new Error('Article layout is missing');
   }
-  expect(desktopSidebar.x).toBeGreaterThan(desktopOpening.x + desktopOpening.width);
+  expect(desktopSidebar.x).toBeGreaterThan(
+    desktopOpening.x + desktopOpening.width,
+  );
   expect(desktopSidebar.y).toBeLessThan(desktopTitle.y);
   expect(desktopBack.y).toBeLessThan(desktopRepeated.y);
   expect(desktopRepeated.y).toBeLessThan(desktopContents.y);
 
-  const stickyTop = await sidebar.evaluate((element) => Number.parseFloat(getComputedStyle(element).top));
-  await page.evaluate(({ start, offset }) => window.scrollTo(0, start - offset + 72), {
-    start: desktopSidebar.y,
-    offset: stickyTop,
-  });
-  await expect.poll(async () => (await sidebar.boundingBox())?.y).toBeCloseTo(stickyTop, 0);
+  const stickyTop = await sidebar.evaluate((element) =>
+    Number.parseFloat(getComputedStyle(element).top),
+  );
+  await page.evaluate(
+    ({ start, offset }) => window.scrollTo(0, start - offset + 72),
+    {
+      start: desktopSidebar.y,
+      offset: stickyTop,
+    },
+  );
+  await expect
+    .poll(async () => (await sidebar.boundingBox())?.y)
+    .toBeCloseTo(stickyTop, 0);
 
   expect(await sectionLinks.count()).toBeGreaterThanOrEqual(3);
   const target = sectionLinks.nth(2);
@@ -240,28 +331,57 @@ test('articles link to the author, headings, and tag archives', async ({ page })
   if (!targetHash) throw new Error('Section link has no fragment');
   await target.click();
   await expect(page).toHaveURL(new RegExp(`${targetHash}$`));
-  await expect(article.locator(targetHash)).toHaveText((await target.innerText()).trim());
+  await expect(article.locator(targetHash)).toHaveText(
+    (await target.innerText()).trim(),
+  );
 
-  await article.locator('header').getByRole('link', { name: blogTags[firstTag], exact: true }).click();
+  await article
+    .locator('header')
+    .getByRole('link', { name: blogTags[firstTag], exact: true })
+    .click();
   await expect(page).toHaveURL(`/blog/tags/${firstTag}`);
-  await expect(page.getByRole('heading', { name: `Articles tagged ${blogTags[firstTag]}` })).toBeVisible();
-  await expect(page.getByRole('link', { name: post.title, exact: true }))
-    .toHaveAttribute('href', `/blog/${post.slug}`);
+  await expect(
+    page.getByRole('heading', {
+      name: `Articles tagged ${blogTags[firstTag]}`,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: post.title, exact: true }),
+  ).toHaveAttribute('href', `/blog/${post.slug}`);
   const tagTrail = page.getByRole('navigation', { name: 'Breadcrumb' });
-  await expect(tagTrail.getByRole('link')).toHaveText(['Home', 'Articles', 'Tags']);
-  await expect(tagTrail.locator('[aria-current="page"]')).toHaveText(blogTags[firstTag]);
+  await expect(tagTrail.getByRole('link')).toHaveText([
+    'Home',
+    'Articles',
+    'Tags',
+  ]);
+  await expect(tagTrail.locator('[aria-current="page"]')).toHaveText(
+    blogTags[firstTag],
+  );
   await tagTrail.getByRole('link', { name: 'Tags' }).click();
   await expect(page).toHaveURL('/blog/tags');
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('[aria-current="page"]'))
-    .toHaveText('Tags');
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .locator('[aria-current="page"]'),
+  ).toHaveText('Tags');
   for (const tag of post.tags) {
-    await expect(page.getByRole('link', { name: blogTags[tag], exact: true }))
-      .toHaveAttribute('href', `/blog/tags/${tag}`);
+    await expect(
+      page.getByRole('link', { name: blogTags[tag], exact: true }),
+    ).toHaveAttribute('href', `/blog/tags/${tag}`);
   }
 });
 
-test('portfolio routes pass automated accessibility checks', async ({ page }) => {
-  for (const path of ['/', '/about', '/works', '/contact', '/blog', '/blog/' + layoutFixture]) {
+test('portfolio routes pass automated accessibility checks', async ({
+  page,
+}) => {
+  for (const path of [
+    '/',
+    '/about',
+    '/works',
+    '/contact',
+    '/blog',
+    '/blog/' + layoutFixture,
+  ]) {
     await page.goto(path);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -282,17 +402,25 @@ test('theme follows system changes until overridden', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
-test('featured projects use three, two, and one columns as the viewport narrows', async ({ page }) => {
+test('featured projects use three, two, and one columns as the viewport narrows', async ({
+  page,
+}) => {
   await page.goto('/works');
   const cards = page.getByRole('main').getByRole('article');
   await expect(cards).toHaveCount(3);
 
-  for (const [width, columns] of [[1440, 3], [768, 2], [390, 1]]) {
+  for (const [width, columns] of [
+    [1440, 3],
+    [768, 2],
+    [390, 1],
+  ]) {
     await page.setViewportSize({ width, height: 900 });
-    const boxes = await cards.evaluateAll(elements => elements.map(element => {
-      const { x, y } = element.getBoundingClientRect();
-      return { x, y };
-    }));
+    const boxes = await cards.evaluateAll((elements) =>
+      elements.map((element) => {
+        const { x, y } = element.getBoundingClientRect();
+        return { x, y };
+      }),
+    );
     for (let index = 1; index < boxes.length; index++) {
       if (index < columns) {
         expect(boxes[index].y).toBeCloseTo(boxes[0].y);

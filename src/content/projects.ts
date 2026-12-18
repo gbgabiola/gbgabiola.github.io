@@ -22,14 +22,16 @@ export const projects = [
   {
     name: 'EM Carpentry',
     image: emCarpentry,
-    summary: 'A carpentry and home maintenance site with services, past projects, and an enquiry form.',
+    summary:
+      'A carpentry and home maintenance site with services, past projects, and an enquiry form.',
     href: 'https://em-carpentry.netlify.app/',
     source: 'https://github.com/gbgabiola/em-carpentry',
   },
   {
     name: 'FBCSI',
     image: fbcsi,
-    summary: 'A website for Fundamental Baptist Church in San Isidro with service times, directions, and a Bible guide.',
+    summary:
+      'A website for Fundamental Baptist Church in San Isidro with service times, directions, and a Bible guide.',
     href: 'https://fbcsi.onrender.com/',
     source: 'https://github.com/gbgabiola/fbcsi',
   },

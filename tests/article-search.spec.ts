@@ -8,7 +8,10 @@ function searchResults(query: string) {
   const results = posts
     .filter((post) => matchesArticle(postSearchText(post), query))
     .sort((a, b) => b.date.localeCompare(a.date));
-  expect(results.length, `fixture query "${query}" matches an article`).toBeGreaterThan(0);
+  expect(
+    results.length,
+    `fixture query "${query}" matches an article`,
+  ).toBeGreaterThan(0);
   return results;
 }
 

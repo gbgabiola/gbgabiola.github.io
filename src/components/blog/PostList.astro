@@ -19,7 +19,11 @@ const { posts, searchable = false } = Astro.props;
             <a href={`/blog/${post.slug}`}>{post.title}</a>
           </h2>
           <p>{post.summary}</p>
-          {searchable && <p class={styles.resultTags}>{post.tags.map((tag) => blogTags[tag]).join(' · ')}</p>}
+          {searchable && (
+            <p class={styles.resultTags}>
+              {post.tags.map((tag) => blogTags[tag]).join(' · ')}
+            </p>
+          )}
         </article>
       </li>
     ))}

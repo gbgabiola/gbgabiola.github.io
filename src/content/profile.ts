@@ -22,8 +22,7 @@ export const profile = {
   location: 'San Fernando, Pampanga, Philippines',
   summary:
     'I build web applications that connect thoughtful user experiences with reliable backend systems.',
-  availability:
-    'I’m open to part-time remote work and web projects.',
+  availability: 'I’m open to part-time remote work and web projects.',
   email: 'gbgabiola@gmail.com',
   resume: {
     viewUrl:

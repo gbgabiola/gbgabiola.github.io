@@ -48,10 +48,10 @@ Include frontmatter:
 
 ```yaml
 ---
-title: "Article title"
-date: "2026-12-05"
-summary: "A short description."
-tags: ["git"]
+title: 'Article title'
+date: '2026-12-05'
+summary: 'A short description.'
+tags: ['git']
 ---
 ```
 

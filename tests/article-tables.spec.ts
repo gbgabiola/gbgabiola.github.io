@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-test('readers can scroll an overflowing article table with the keyboard', async ({ page }) => {
+test('readers can scroll an overflowing article table with the keyboard', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/blog/stop-process-on-port');
 
@@ -22,7 +24,9 @@ test('readers can scroll an overflowing article table with the keyboard', async 
   await expect(region).toBeFocused();
 
   await page.keyboard.press('ArrowRight');
-  await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  await expect
+    .poll(() => region.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0);
 
   await page.keyboard.press('Tab');
   await expect(region).not.toBeFocused();
