@@ -14,6 +14,8 @@
     "test:content": "node --test 'scripts/*.test.mjs'",
     "test:smoke": "node scripts/smoke.mjs",
     "typecheck": "astro check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test:browser": "playwright test",
     "preview:cloudflare": "wrangler dev --local",
     "check:cloudflare": "wrangler deploy --dry-run --outdir .wrangler/deploy",
