@@ -53,6 +53,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           node --input-type=module <<'JS'
+          import { formatReleaseNotes } from './scripts/release-notes.mjs';
           const tag = process.env.RELEASE_TAG;
           const api = 'https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + '/releases';
           const headers = {
@@ -67,6 +68,13 @@ jobs:
             console.log('Already published: ' + release.html_url);
           } else {
             if (existing.status !== 404) throw new Error('Release lookup failed: ' + existing.status);
+            const generated = await fetch(api + '/generate-notes', {
+              method: 'POST',
+              headers: { ...headers, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ tag_name: tag, target_commitish: process.env.GITHUB_SHA }),
+              signal: AbortSignal.timeout(15000),
+            });
+            if (!generated.ok) throw new Error('Release notes generation failed: ' + generated.status);
             const response = await fetch(api, {
               method: 'POST',
               headers: { ...headers, 'Content-Type': 'application/json' },
@@ -74,7 +82,7 @@ jobs:
                 tag_name: tag,
                 name: tag,
                 target_commitish: process.env.GITHUB_SHA,
-                generate_release_notes: true,
+                body: formatReleaseNotes((await generated.json()).body),
                 prerelease: tag.includes('-'),
                 make_latest: tag.includes('-') ? 'false' : 'true',
               }),
