@@ -3,8 +3,13 @@ import type { Post } from '@/content/posts';
 type Article = Pick<Post, 'slug' | 'title' | 'date' | 'tags'>;
 
 // Broad topics are useful matches, but specific technologies carry more weight.
-const broadTags = new Set(['command-line', 'deployment', 'networking', 'payments']);
-const weight = (tag: string) => broadTags.has(tag) ? 1 : 3;
+const broadTags = new Set([
+  'command-line',
+  'deployment',
+  'networking',
+  'payments',
+]);
+const weight = (tag: string) => (broadTags.has(tag) ? 1 : 3);
 
 export function getRelatedArticles(articles: readonly Article[], slug: string) {
   const current = articles.find((article) => article.slug === slug);
@@ -24,9 +29,12 @@ export function getRelatedArticles(articles: readonly Article[], slug: string) {
       };
     })
     .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score ||
-      b.article.date.localeCompare(a.article.date) ||
-      a.article.slug.localeCompare(b.article.slug))
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.article.date.localeCompare(a.article.date) ||
+        a.article.slug.localeCompare(b.article.slug),
+    )
     .slice(0, 3)
     .map(({ article, sharedTags }) => ({ article, tag: sharedTags[0] }));
 }

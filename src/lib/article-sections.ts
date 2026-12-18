@@ -12,7 +12,11 @@ export function collectArticleSections(tree: Root): Section[] {
   let parent: Section | undefined;
 
   for (const node of tree.children) {
-    if (node.type !== 'element' || (node.tagName !== 'h2' && node.tagName !== 'h3')) continue;
+    if (
+      node.type !== 'element' ||
+      (node.tagName !== 'h2' && node.tagName !== 'h3')
+    )
+      continue;
 
     const id = node.properties.id;
     const title = toString(node).trim();

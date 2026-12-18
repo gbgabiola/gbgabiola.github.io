@@ -9,9 +9,18 @@ const { variant = 'article' } = Astro.props;
 const supportUrl = site.supportUrl;
 ---
 
-<section class:list={['blog-support', { 'index-support': variant === 'index' }]} aria-label="Support the blog">
-  <p class="support-title"><strong>{variant === 'article' ? 'Found this helpful?' : 'Enjoy the guides?'}</strong></p>
-  <p class="support-copy">Support more practical guides and independent writing.</p>
+<section
+  class:list={['blog-support', { 'index-support': variant === 'index' }]}
+  aria-label="Support the blog"
+>
+  <p class="support-title">
+    <strong>
+      {variant === 'article' ? 'Found this helpful?' : 'Enjoy the guides?'}
+    </strong>
+  </p>
+  <p class="support-copy">
+    Support more practical guides and independent writing.
+  </p>
   <a class="support-link" href={supportUrl}>
     {variant === 'article' ? 'Buy me a coffee' : 'Support the blog'}
     <span aria-hidden="true">↗</span>
@@ -61,7 +70,9 @@ const supportUrl = site.supportUrl;
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
-    transition: border-color 150ms ease, background-color 150ms ease;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
   }
 
   .support-link:is(:hover, :focus-visible) {
