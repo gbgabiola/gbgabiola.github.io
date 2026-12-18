@@ -11,7 +11,8 @@ interface Props {
 }
 const { title, description = site.description, noindex = false } = Astro.props;
 const fullTitle = `${title} | ${site.title}`;
-const canonical = new URL(sitePath(Astro.url.pathname), site.url).href;
+const path = sitePath(Astro.url.pathname);
+const canonical = new URL(path, site.url).href;
 const socialImage = new URL('/opengraph-image', site.url).href;
 ---
 
@@ -24,6 +25,12 @@ const socialImage = new URL('/opengraph-image', site.url).href;
     <meta name="description" content={description} />
     <meta name="author" content="G" />
     {noindex && <meta name="robots" content="noindex" />}
+    {path === '/' && (
+      <meta
+        name="google-site-verification"
+        content={site.googleSiteVerification}
+      />
+    )}
     <meta name="portfolio-version" content={site.version} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.ico" />
