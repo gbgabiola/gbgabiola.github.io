@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import matter from 'gray-matter';
+import { validatePosts, type PostEntry } from './post-rules.ts';
 
 export const blogTags = {
   accessibility: 'Accessibility',
@@ -38,12 +39,28 @@ export type Post = {
 
 const directory = join(process.cwd(), 'src/content/blog');
 
-export const posts: readonly Post[] = readdirSync(directory)
-  .filter((name) => name.endsWith('.md'))
-  .map((name) => {
-    const { data } = matter(readFileSync(join(directory, name), 'utf8'));
-    return { ...data, slug: name.slice(0, -3) } as Post;
+const entries: PostEntry[] = readdirSync(directory, { withFileTypes: true })
+  .filter((entry) => entry.isFile() && /\.md$/i.test(entry.name))
+  .map(({ name }) => {
+    const { data, content } = matter(
+      readFileSync(join(directory, name), 'utf8'),
+    );
+    return { filename: name, data, body: content };
   });
+
+// Fail on load so the build, dev server, and tests reject the same mistakes.
+const errors = validatePosts(entries, blogTags);
+if (errors.length) {
+  throw new Error(
+    ['Blog validation failed:', ...errors.map((error) => '- ' + error)].join(
+      '\n',
+    ),
+  );
+}
+
+export const posts: readonly Post[] = entries.map(
+  ({ filename, data }) => ({ ...data, slug: filename.slice(0, -3) }) as Post,
+);
 
 /** Metadata matched by article search: title, summary, tag keys, and tag labels. */
 export function postSearchText(post: Pick<Post, 'title' | 'summary' | 'tags'>) {
