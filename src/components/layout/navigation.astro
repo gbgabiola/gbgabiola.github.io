@@ -10,7 +10,7 @@ const pathname = sitePath(Astro.url.pathname);
       <li>
         <a
           href={href}
-          class="text-muted no-underline hover:text-accent hover:underline hover:underline-offset-[0.4em] aria-[current]:text-accent aria-[current]:underline aria-[current]:underline-offset-[0.4em] [@media(max-width:640px)]:text-[0.8125rem]"
+          class="py-2 text-muted no-underline hover:text-accent hover:underline hover:underline-offset-[0.4em] aria-[current]:text-accent aria-[current]:underline aria-[current]:underline-offset-[0.4em] [@media(max-width:640px)]:text-[0.8125rem]"
           aria-current={
             pathname === href
               ? 'page'

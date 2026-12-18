@@ -63,6 +63,8 @@ document
         ? panel
         : null;
     const modalSupported = dialog && typeof dialog.showModal === 'function';
+    // Return focus to whatever opened the dialog, such as a link focused before "/".
+    let returnFocus: HTMLElement | null = null;
     function open() {
       if (!input) return;
       if (isDialog) {
@@ -70,7 +72,14 @@ document
           trigger?.click();
           return;
         }
-        if (!dialog.open) dialog.showModal();
+        if (!dialog.open) {
+          const active = document.activeElement;
+          returnFocus =
+            active instanceof HTMLElement && active !== document.body
+              ? active
+              : null;
+          dialog.showModal();
+        }
       }
       input.focus({ preventScroll: !isDialog });
     }
@@ -97,9 +106,11 @@ document
           dialog.close();
         }
       });
-      dialog.addEventListener('close', () =>
-        trigger.focus({ preventScroll: true }),
-      );
+      dialog.addEventListener('close', () => {
+        const target = returnFocus?.isConnected ? returnFocus : trigger;
+        returnFocus = null;
+        target.focus({ preventScroll: true });
+      });
     }
     window.addEventListener('keydown', (event) => {
       if (

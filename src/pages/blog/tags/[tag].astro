@@ -24,7 +24,7 @@ const { tag, label } = Astro.props;
   <div class={styles.column}>
     <header class={styles.intro}>
       <a href="/blog">← All articles</a>
-      <Breadcrumbs current={{ label }} />
+      <Breadcrumbs items={[{ label: 'Tags', href: '/blog/tags' }, { label }]} />
       <h1>Articles tagged {label}</h1>
     </header>
     <PostList posts={posts.filter((post) => post.tags.includes(tag))} />

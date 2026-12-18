@@ -1,5 +1,5 @@
 ---
-import { blogTags, formatPostDate } from '@/content/posts';
+import { blogTags, formatPostDate, postSearchText } from '@/content/posts';
 import styles from '@/styles/blog.module.css';
 interface Props {
   posts: readonly import('@/content/posts').Post[];
@@ -12,7 +12,7 @@ const { posts, searchable = false } = Astro.props;
   {[...posts]
     .sort((a, b) => b.date.localeCompare(a.date))
     .map((post) => (
-      <li data-search-text={searchable ? [post.title, post.summary, ...post.tags, ...post.tags.map((tag) => blogTags[tag])].join(' ') : undefined}>
+      <li data-search-text={searchable ? postSearchText(post) : undefined}>
         <article>
           <time datetime={post.date}>{formatPostDate(post.date)}</time>
           <h2>

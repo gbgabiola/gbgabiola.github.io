@@ -1,6 +1,20 @@
 import { expect, test } from '@playwright/test';
-import { posts } from '../src/content/posts';
+import { posts, postSearchText } from '../src/content/posts';
+import { matchesArticle } from '../src/lib/article-search';
 import AxeBuilder from '@axe-core/playwright';
+
+/** Expected matches, newest first, as the article list renders them. */
+function searchResults(query: string) {
+  const results = posts
+    .filter((post) => matchesArticle(postSearchText(post), query))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  expect(results.length, `fixture query "${query}" matches an article`).toBeGreaterThan(0);
+  return results;
+}
+
+function foundStatus(count: number) {
+  return `${count} ${count === 1 ? 'article' : 'articles'} found.`;
+}
 
 test('blog search filters titles and tags, reports empty results, and clears', async ({
   page,
@@ -12,17 +26,19 @@ test('blog search filters titles and tags, reports empty results, and clears', a
   });
   await page.keyboard.press('/');
   await expect(input).toBeFocused();
-  await input.fill('Prisma');
-  await expect(page.getByRole('status')).toHaveText('1 article found.');
-  await expect(
-    page.getByRole('heading', {
-      name: 'Preventing Duplicate Orders with NestJS, Prisma, and PostgreSQL',
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(page.locator('[data-search-text]:visible')).toHaveCount(1);
-  await input.fill('Next.js');
-  await expect(page.locator('[data-search-text]:visible')).toHaveCount(2);
+  for (const query of ['Prisma', 'Next.js']) {
+    const results = searchResults(query);
+    await input.fill(query);
+    await expect(page.getByRole('status')).toHaveText(
+      foundStatus(results.length),
+    );
+    await expect(page.locator('[data-search-text]:visible')).toHaveCount(
+      results.length,
+    );
+    await expect(
+      page.getByRole('heading', { name: results[0].title, exact: true }),
+    ).toBeVisible();
+  }
   await input.fill('unmatched-search-fixture');
   await expect(
     page.getByText('No articles found.', { exact: false }),
@@ -72,17 +88,40 @@ test('slash opens article search, Escape returns focus, and typing fields keep s
   await expect(trigger).toBeFocused();
 });
 
+test('closing search returns focus to the control that opened it', async ({
+  page,
+}) => {
+  await page.goto('/blog/preventing-duplicate-orders');
+  const dialog = page.getByRole('dialog', { name: 'Search articles' });
+  const author = page.getByRole('article').getByRole('link', {
+    name: 'gbgabiola',
+  });
+  await author.focus();
+  await page.keyboard.press('/');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(author).toBeFocused();
+});
+
 test('search links navigate to results and queries survive reloading', async ({
   page,
 }) => {
+  const results = searchResults('prisma');
   await page.goto('/blog/search?q=prisma');
   const input = page.getByRole('searchbox');
   await expect(input).toHaveValue('prisma');
-  await expect(page.locator('[data-search-text]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-search-text]:visible')).toHaveCount(
+    results.length,
+  );
   await page.reload();
   await expect(input).toHaveValue('prisma');
-  await page.locator('[data-search-text]:visible').getByRole('link').click();
-  await expect(page).toHaveURL('/blog/preventing-duplicate-orders');
+  await page
+    .locator('[data-search-text]:visible')
+    .first()
+    .getByRole('link')
+    .click();
+  await expect(page).toHaveURL('/blog/' + results[0].slug);
 });
 
 test('article search remains usable on a small screen', async ({ page }) => {
