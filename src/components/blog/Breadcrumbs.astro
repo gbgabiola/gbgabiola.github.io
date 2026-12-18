@@ -1,29 +1,30 @@
 ---
 import styles from '@/styles/blog.module.css';
+
+type Crumb = { label: string; href?: string };
 interface Props {
-  current?: { label: string; isTagsIndex?: boolean };
+  /** Trail after Home / Articles. A final crumb without href is the current page. */
+  items?: Crumb[];
 }
-const { current } = Astro.props;
+const { items = [] } = Astro.props;
+const crumbs: Crumb[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Articles', href: '/blog' },
+  ...items,
+];
 ---
 
 <nav aria-label="Breadcrumb" class={styles.breadcrumb}>
   <ol>
-    <li>
-      <a href="/">Home</a>
-    </li>
-    <li>
-      <span aria-hidden="true">/</span>
-      {current?.isTagsIndex ? (
-        <span aria-current="page">Tags</span>
-      ) : (
-        <a href="/blog/tags">Tags</a>
-      )}
-    </li>
-    {current && !current.isTagsIndex && (
+    {crumbs.map(({ label, href }, index) => (
       <li>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{current.label}</span>
+        {index > 0 && <span aria-hidden="true">/</span>}
+        {href ? (
+          <a href={href}>{label}</a>
+        ) : (
+          <span aria-current="page">{label}</span>
+        )}
       </li>
-    )}
+    ))}
   </ol>
 </nav>

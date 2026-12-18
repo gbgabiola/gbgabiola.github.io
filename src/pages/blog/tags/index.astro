@@ -9,7 +9,7 @@ import styles from '@/styles/blog.module.css';
   <div class={styles.column}>
     <header class={styles.intro}>
       <a href="/blog">← All articles</a>
-      <Breadcrumbs current={{ label: 'Tags', isTagsIndex: true }} />
+      <Breadcrumbs items={[{ label: 'Tags' }]} />
       <h1>Tags</h1>
     </header>
     <ul class={styles.tags}>

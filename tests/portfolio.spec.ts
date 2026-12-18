@@ -177,8 +177,9 @@ test('articles link to the author, headings, and tag archives', async ({ page })
   await expect(article.getByRole('link', { name: 'All articles', exact: false })).toHaveAttribute('href', '/blog');
 
   const breadcrumb = article.getByRole('navigation', { name: 'Breadcrumb' });
+  await expect(breadcrumb.getByRole('link')).toHaveText(['Home', 'Articles']);
   await expect(breadcrumb.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
-  await expect(breadcrumb.getByRole('link', { name: 'Tags' })).toHaveAttribute('href', '/blog/tags');
+  await expect(breadcrumb.getByRole('link', { name: 'Articles' })).toHaveAttribute('href', '/blog');
   const sidebar = article.getByRole('complementary', { name: 'Article navigation' });
   const contents = sidebar.getByRole('navigation', { name: 'In this article' });
   const sectionLinks = contents.getByRole('link');
@@ -231,8 +232,13 @@ test('articles link to the author, headings, and tag archives', async ({ page })
   await expect(page.getByRole('heading', { name: `Articles tagged ${blogTags[firstTag]}` })).toBeVisible();
   await expect(page.getByRole('link', { name: post.title, exact: true }))
     .toHaveAttribute('href', `/blog/${post.slug}`);
-  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Tags' }).click();
+  const tagTrail = page.getByRole('navigation', { name: 'Breadcrumb' });
+  await expect(tagTrail.getByRole('link')).toHaveText(['Home', 'Articles', 'Tags']);
+  await expect(tagTrail.locator('[aria-current="page"]')).toHaveText(blogTags[firstTag]);
+  await tagTrail.getByRole('link', { name: 'Tags' }).click();
   await expect(page).toHaveURL('/blog/tags');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('[aria-current="page"]'))
+    .toHaveText('Tags');
   for (const tag of post.tags) {
     await expect(page.getByRole('link', { name: blogTags[tag], exact: true }))
       .toHaveAttribute('href', `/blog/tags/${tag}`);
