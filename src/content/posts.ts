@@ -45,6 +45,16 @@ export const posts: readonly Post[] = readdirSync(directory)
     return { ...data, slug: name.slice(0, -3) } as Post;
   });
 
+/** Metadata matched by article search: title, summary, tag keys, and tag labels. */
+export function postSearchText(post: Pick<Post, 'title' | 'summary' | 'tags'>) {
+  return [
+    post.title,
+    post.summary,
+    ...post.tags,
+    ...post.tags.map((tag) => blogTags[tag]),
+  ].join(' ');
+}
+
 const dateFormatter = new Intl.DateTimeFormat('en', {
   dateStyle: 'long',
   timeZone: 'UTC',

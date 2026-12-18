@@ -1,5 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { blogTags, posts } from '../src/content/posts';
+
+// Any published article with at least three level-two headings works here.
+const layoutFixture = 'ssh-agent-windows-git-bash';
 
 const viewportSizes = [
   { width: 1440, height: 900 },
@@ -104,7 +108,7 @@ test('main navigation identifies the current page or blog section', async ({ pag
   }
 
   for (const path of [
-    '/blog/ssh-agent-windows-git-bash',
+    '/blog/' + layoutFixture,
     '/blog/tags',
     '/blog/tags/git',
   ]) {
@@ -162,8 +166,11 @@ test('theme switch remains distinguishable with forced colors and reduced motion
 });
 
 test('articles link to the author, headings, and tag archives', async ({ page }) => {
+  const post = posts.find(({ slug }) => slug === layoutFixture);
+  if (!post) throw new Error(`Missing fixture article ${layoutFixture}`);
+  const [firstTag] = post.tags;
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('/blog/ssh-agent-windows-git-bash');
+  await page.goto('/blog/' + post.slug);
 
   const article = page.getByRole('article');
   await expect(article.getByRole('link', { name: 'gbgabiola' })).toHaveAttribute('href', '/about');
@@ -174,19 +181,24 @@ test('articles link to the author, headings, and tag archives', async ({ page })
   await expect(breadcrumb.getByRole('link', { name: 'Tags' })).toHaveAttribute('href', '/blog/tags');
   const sidebar = article.getByRole('complementary', { name: 'Article navigation' });
   const contents = sidebar.getByRole('navigation', { name: 'In this article' });
-  const opening = article.getByRole('heading', { name: 'Introduction', exact: true });
+  const sectionLinks = contents.getByRole('link');
+  const headings = article.locator('.article-body h2');
+  const opening = headings.first();
   await expect(sidebar).toBeHidden();
   await expect(opening).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 
   await page.setViewportSize({ width: 1280, height: 540 });
   await expect(contents).toBeVisible();
-  await expect(contents.getByRole('list')).toHaveCSS('list-style-type', 'none');
-  await expect(contents.getByRole('link', { name: 'Introduction', exact: true }))
-    .toHaveAttribute('href', '#post-introduction');
+  await expect(contents.getByRole('list').first()).toHaveCSS('list-style-type', 'none');
+  const openingId = await opening.getAttribute('id');
+  expect(openingId).toMatch(/^post-/);
+  await expect(sectionLinks.first()).toHaveText((await opening.innerText()).trim());
+  await expect(sectionLinks.first()).toHaveAttribute('href', `#${openingId}`);
   const backLink = sidebar.getByRole('link', { name: 'All articles', exact: false });
   const title = article.getByRole('heading', { level: 1 });
-  const repeatedTitle = sidebar.getByText(await title.innerText(), { exact: true });
+  await expect(title).toHaveText(post.title);
+  const repeatedTitle = sidebar.getByText(post.title, { exact: true });
   await expect(backLink).toHaveAttribute('href', '/blog');
 
   const [desktopSidebar, desktopOpening, desktopTitle, desktopBack, desktopRepeated, desktopContents] =
@@ -206,23 +218,29 @@ test('articles link to the author, headings, and tag archives', async ({ page })
   });
   await expect.poll(async () => (await sidebar.boundingBox())?.y).toBeCloseTo(stickyTop, 0);
 
-  await contents.getByRole('link', { name: 'Step 3: Automate SSH-Agent Launch' }).click();
-  await expect(page).toHaveURL(/#post-step-3-automate-ssh-agent-launch$/);
-  await expect(article.getByRole('heading', { name: 'Step 3: Automate SSH-Agent Launch' }))
-    .toHaveAttribute('id', 'post-step-3-automate-ssh-agent-launch');
+  expect(await sectionLinks.count()).toBeGreaterThanOrEqual(3);
+  const target = sectionLinks.nth(2);
+  const targetHash = await target.getAttribute('href');
+  if (!targetHash) throw new Error('Section link has no fragment');
+  await target.click();
+  await expect(page).toHaveURL(new RegExp(`${targetHash}$`));
+  await expect(article.locator(targetHash)).toHaveText((await target.innerText()).trim());
 
-  await article.locator('header').getByRole('link', { name: 'Git', exact: true }).click();
-  await expect(page).toHaveURL('/blog/tags/git');
-  await expect(page.getByRole('heading', { name: 'Articles tagged Git' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ensuring Persistent SSH-Agent on Windows with Git Bash' }))
-    .toHaveAttribute('href', '/blog/ssh-agent-windows-git-bash');
+  await article.locator('header').getByRole('link', { name: blogTags[firstTag], exact: true }).click();
+  await expect(page).toHaveURL(`/blog/tags/${firstTag}`);
+  await expect(page.getByRole('heading', { name: `Articles tagged ${blogTags[firstTag]}` })).toBeVisible();
+  await expect(page.getByRole('link', { name: post.title, exact: true }))
+    .toHaveAttribute('href', `/blog/${post.slug}`);
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Tags' }).click();
   await expect(page).toHaveURL('/blog/tags');
-  await expect(page.getByRole('link', { name: 'Windows' })).toHaveAttribute('href', '/blog/tags/windows');
+  for (const tag of post.tags) {
+    await expect(page.getByRole('link', { name: blogTags[tag], exact: true }))
+      .toHaveAttribute('href', `/blog/tags/${tag}`);
+  }
 });
 
 test('portfolio routes pass automated accessibility checks', async ({ page }) => {
-  for (const path of ['/', '/about', '/works', '/contact', '/blog', '/blog/ssh-agent-windows-git-bash']) {
+  for (const path of ['/', '/about', '/works', '/contact', '/blog', '/blog/' + layoutFixture]) {
     await page.goto(path);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
