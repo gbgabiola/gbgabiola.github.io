@@ -101,6 +101,9 @@
   max-width: 44rem;
 }
 
+/* The sidebar and its "In this article" contents are intentionally hidden
+   below 900px; mobile readers use the article flow and the back link.
+   The min-width: 900px block below displays them beside the article. */
 :global(.article-sidebar) {
   display: none;
 }
