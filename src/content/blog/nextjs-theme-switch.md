@@ -322,4 +322,4 @@ For a repeatable browser test, emulate `colorScheme` with Playwright and use a f
 
 Keep the provider near the root, use `resolvedTheme` for the switch, and let the library manage the saved preference. If you later add a system-reset action, verify that it resumes following operating-system changes.
 
-The complete portfolio implementation is available in the project repository. [Portfolio source](https://github.com/gbgabiola/gbgabiola.github.io)
+The complete portfolio implementation is available in the project repository. [Portfolio source](https://github.com/gbgabiola/gbgabiola.github.io/tree/v4.2.2)
