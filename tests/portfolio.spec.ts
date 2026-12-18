@@ -89,6 +89,21 @@ test('header navigation sits beside the theme switch and the brand returns home'
   await expect(nav.locator('a[aria-current]')).toHaveCount(0);
 });
 
+test('header and footer links offer at least 24px touch targets on small screens', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  const links = page.locator('nav[aria-label="Main navigation"] a, footer a');
+  const sizes = await links.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return { name: element.textContent?.trim(), width, height };
+    }));
+  expect(sizes.length).toBeGreaterThan(0);
+  for (const { name, width, height } of sizes) {
+    expect(Math.min(width, height), `${name} target size`).toBeGreaterThanOrEqual(24);
+  }
+});
+
 test('main navigation identifies the current page or blog section', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
