@@ -91,6 +91,8 @@ Include version bumps with the relevant changes and keep published tags unchange
 
 Before changing domains, also set the GitHub repository variable `SITE_URL` for
 production smoke checks, configure redirects, and verify search ownership.
+Google Search Console uses the HTML tag method; its token lives in
+`src/config/site.ts` and renders on the home page only.
 
 ## License
 

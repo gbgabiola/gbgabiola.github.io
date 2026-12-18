@@ -8,6 +8,8 @@ export const site = {
   version,
   url: siteUrl,
   supportUrl: 'https://buymeacoffee.com/gbgabiola',
+  // Google Search Console ownership token, rendered on the home page only.
+  googleSiteVerification: 'A1Y6KsjstUDK-LCkO7AEIHVkJ6JUwfo1zVITylyYAf4',
   title: `${profile.nickname} - ${profile.role}`,
   description: `Portfolio of ${profile.nickname}, a software engineer and full stack developer working across web interfaces and backend APIs.`,
   navigation: [

@@ -103,6 +103,9 @@ for (const [path, title, content] of routes) {
     }
   }
 
+  const verificationTags = html.match(/<meta name="google-site-verification" content="[^"]+"/g) || [];
+  assert.equal(verificationTags.length, path === '/' ? 1 : 0, `${path}: Google ownership verification only on Home`);
+
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${path}: one primary heading`);
   if (path === '/' || path === '/works') {
     for (const href of ['https://caffeinawa.pages.dev/', 'https://em-carpentry.netlify.app/', 'https://fbcsi.onrender.com/']) {
@@ -127,12 +130,7 @@ assert.equal(manifest.short_name, 'G');
 const keybase = await request('/keybase.txt');
 assert.ok(keybase.body.toString('utf8').includes('keybase'));
 
-const googlePath = '/google88fb68dc55bbcb2f.html';
-const google = await request(googlePath);
-const verificationFile = readFileSync(new URL('../public' + googlePath, import.meta.url));
-assert.ok(google.body.equals(verificationFile), googlePath + ': Google verification file differs from the repository');
-
-console.log('PASS 404, manifest, Keybase, and Google ownership verification');
+console.log('PASS 404, manifest, and Keybase');
 
 const sitemap = await request('/sitemap.xml');
 const sitemapXml = sitemap.body.toString('utf8');
