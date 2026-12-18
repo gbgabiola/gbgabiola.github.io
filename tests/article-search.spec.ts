@@ -88,6 +88,22 @@ test('slash opens article search, Escape returns focus, and typing fields keep s
   await expect(trigger).toBeFocused();
 });
 
+test('closing search returns focus to the control that opened it', async ({
+  page,
+}) => {
+  await page.goto('/blog/preventing-duplicate-orders');
+  const dialog = page.getByRole('dialog', { name: 'Search articles' });
+  const author = page.getByRole('article').getByRole('link', {
+    name: 'gbgabiola',
+  });
+  await author.focus();
+  await page.keyboard.press('/');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(author).toBeFocused();
+});
+
 test('search links navigate to results and queries survive reloading', async ({
   page,
 }) => {
