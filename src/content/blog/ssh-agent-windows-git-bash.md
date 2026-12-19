@@ -5,8 +5,6 @@ summary: "Set up Git Bash to start an SSH agent and load your key for Git operat
 tags: ["ssh", "git", "windows"]
 ---
 
-## Introduction
-
 SSH keys let Git authenticate with GitHub without a password, and a passphrase protects the key if someone copies it. The SSH agent holds the unlocked key in memory, so you enter the passphrase once instead of on every push or pull.
 
 Starting an agent with `eval "$(ssh-agent -s)"` only helps the current Git Bash window. Each new window starts without access to it. This guide configures Git Bash to start one agent, save its connection details, and reuse that agent in every window until you sign out or restart Windows.
