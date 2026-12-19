@@ -82,8 +82,9 @@ Set the build variable `SITE_URL` to the final HTTPS hostname when switching
 production. It controls canonical links, RSS, social metadata, and the sitemap.
 Until then, Cloudflare staging keeps the Vercel canonical URL.
 
-Open PRs from short-lived branches to `main`. Review previews and required checks,
-then merge with a merge commit and delete the temporary branch.
+Open PRs from short-lived branches to `main` with Conventional Commit titles.
+Review previews and required checks, then use **Squash and merge**; the PR title
+and description become the commit on `main`, and GitHub deletes the branch.
 Verify production with the **Production smoke** workflow, then push an annotated
 `vX.Y.Z` tag from the verified `main` commit. The **Release** workflow checks the
 version and production routes before publishing GitHub release notes.
