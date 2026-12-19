@@ -5,6 +5,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # The Release workflow starts this on release pull requests.
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

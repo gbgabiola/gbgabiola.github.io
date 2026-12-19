@@ -1,3 +1,6 @@
 # Published articles keep their original wording and layout.
 src/content/blog/
 package-lock.json
+# Written by release-please.
+CHANGELOG.md
+.release-please-manifest.json

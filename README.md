@@ -82,13 +82,23 @@ Set the build variable `SITE_URL` to the final HTTPS hostname when switching
 production. It controls canonical links, RSS, social metadata, and the sitemap.
 Until then, Cloudflare staging keeps the Vercel canonical URL.
 
-Open PRs from short-lived branches to `main` with Conventional Commit titles.
+Open PRs from short-lived branches to `main` with
+[Conventional Commits](https://www.conventionalcommits.org) titles, such as
+`fix(blog): keep the active section visible`; a check rejects other titles.
 Review previews and required checks, then use **Squash and merge**; the PR title
 and description become the commit on `main`, and GitHub deletes the branch.
-Verify production with the **Production smoke** workflow, then push an annotated
-`vX.Y.Z` tag from the verified `main` commit. The **Release** workflow checks the
-version and production routes before publishing GitHub release notes.
-Include version bumps with the relevant changes and keep published tags unchanged.
+
+Releases follow [Semantic Versioning](https://semver.org) and are tagged
+`vX.Y.Z`. After each merge, [release-please](https://github.com/googleapis/release-please)
+updates a release PR with the next version in `package.json` and `CHANGELOG.md`
+entries: `fix` and `perf` bump the patch version, `feat` the minor version, and
+a `!` after the type or a `BREAKING CHANGE:` footer the major version. Other
+types don't start a release on their own. PRs opened by workflows don't trigger
+checks, so the **Release** workflow starts the required checks on the release PR.
+Merge the release PR to tag the release and publish it on GitHub; the workflow
+then waits for production to serve the new version and runs the smoke checks.
+Don't edit versions, `CHANGELOG.md` or tags by hand. Run the **Production smoke**
+workflow to check any other production deployment.
 
 Before changing domains, also set the GitHub repository variable `SITE_URL` for
 production smoke checks, configure redirects, and verify search ownership.
