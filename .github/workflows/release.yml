@@ -15,10 +15,6 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
-      version: ${{ steps.release.outputs.version }}
 
     steps:
       # Pull requests opened with GITHUB_TOKEN don't trigger workflows. An App
@@ -36,45 +32,7 @@ jobs:
           permission-issues: write
 
       - name: Open or update the release pull request
-        id: release
         # v5.0.4
         uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc
         with:
           token: ${{ steps.app-token.outputs.token }}
-
-  verify-production:
-    needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      SITE_URL: ${{ vars.SITE_URL || 'https://gbgabiola.vercel.app' }}
-      SMOKE_BASE_URL: ${{ vars.SITE_URL || 'https://gbgabiola.vercel.app' }}
-      VERSION: ${{ needs.release-please.outputs.version }}
-
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ needs.release-please.outputs.tag_name }}
-          persist-credentials: false
-
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - run: npm ci --omit=dev --ignore-scripts
-
-      - name: Wait for production to serve the release
-        run: |
-          for attempt in $(seq 60); do
-            if curl --fail --silent "$SMOKE_BASE_URL/" | grep -qF "name=\"portfolio-version\" content=\"$VERSION\""; then
-              echo "Production serves v$VERSION."
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::Production did not serve v$VERSION within 10 minutes."
-          exit 1
-
-      - run: npm run test:smoke

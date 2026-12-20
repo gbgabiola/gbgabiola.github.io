@@ -1,43 +1,31 @@
 name: Production smoke
 
+# Vercel reports every deployment to GitHub. Check each production deployment
+# once it is ready, whether or not it is a release.
 on:
-  workflow_dispatch:
-    inputs:
-      deployment_sha:
-        description: Full Git commit SHA from the verified production deployment
-        required: true
-        type: string
+  deployment_status:
 
 permissions:
   contents: read
 
 jobs:
   smoke:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    concurrency:
+      group: production-smoke
+      cancel-in-progress: true
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://gbgabiola.vercel.app' }}
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          ref: ${{ github.event.deployment.sha }}
           persist-credentials: false
-
-      - name: Confirm production commit
-        shell: bash
-        env:
-          DEPLOYMENT_SHA: ${{ inputs.deployment_sha }}
-        run: |
-          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
-            echo 'Run this workflow from main.' >&2
-            exit 1
-          fi
-
-          checked_out_sha=$(git rev-parse HEAD)
-          if [[ "$checked_out_sha" != "$DEPLOYMENT_SHA" ]]; then
-            printf 'Expected the full deployment SHA to match the checked-out commit %s.\n' "$checked_out_sha" >&2
-            exit 1
-          fi
-
-          printf 'Checking production against commit %s.\n' "$checked_out_sha"
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -46,12 +34,21 @@ jobs:
 
       - run: npm ci --omit=dev --ignore-scripts
 
-      - name: Smoke-test deployed production
-        shell: bash
+      # The deployment's own URL serves exactly this commit's build.
+      - name: Smoke-test the deployment
         env:
-          SITE_URL: ${{ vars.SITE_URL || 'https://gbgabiola.vercel.app' }}
-          SMOKE_BASE_URL: ${{ vars.SITE_URL || 'https://gbgabiola.vercel.app' }}
+          SMOKE_BASE_URL: ${{ github.event.deployment_status.environment_url }}
+        run: npm run test:smoke
+
+      - name: Confirm the production domain serves this version
         run: |
           version=$(node -p 'require("./package.json").version')
-          printf 'Checking %s for Portfolio v%s.\n' "$SMOKE_BASE_URL" "$version"
-          npm run test:smoke
+          for attempt in $(seq 30); do
+            if curl --fail --silent "$SITE_URL/" | grep -qF "name=\"portfolio-version\" content=\"$version\""; then
+              echo "$SITE_URL serves v$version."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$SITE_URL did not serve v$version within 5 minutes."
+          exit 1
