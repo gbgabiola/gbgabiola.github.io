@@ -58,13 +58,15 @@ New articles use `docs(blog): …`, so they deploy without a release.
 3. Review the release pull request and merge it with **Squash and merge**.
 4. release-please tags the merge commit `vX.Y.Z` and publishes a GitHub
    release with the same notes.
-5. The workflow waits up to 10 minutes for production to serve the new
-   `portfolio-version`, then runs the smoke checks against production.
+5. Vercel deploys the release commit, and the **Production smoke** workflow
+   checks the deployment and confirms the production domain serves the new
+   version. See [Deployment](deployment.md#production-checks).
 
 The App's credentials are the `RELEASE_APP_CLIENT_ID` and
-`RELEASE_APP_PRIVATE_KEY` repository secrets. The private key belongs to this
-repository's installation only; rotate it in the App settings and replace the
-secret if it leaks.
+`RELEASE_APP_PRIVATE_KEY` repository secrets. A private key belongs to the App,
+not to one repository: any of its keys can create tokens for every repository
+the App is installed on. Keep it only in these secrets, and if it leaks, delete
+it in the App settings and replace the secret with a new key.
 
 Don't edit versions, `CHANGELOG.md`, the manifest, or tags by hand. For a
 deliberate version jump, set `release-as` in `release-please-config.json` for
@@ -72,12 +74,12 @@ one release and remove it afterwards.
 
 ## Release files
 
-| File                            | Role                                                                                   |
-| ------------------------------- | -------------------------------------------------------------------------------------- |
-| `.github/workflows/release.yml` | Runs release-please with the release App token, then the post-release production check |
-| `release-please-config.json`    | Release type `node`, tags without a component, and the history start point             |
-| `.release-please-manifest.json` | The last released version; release-please reads and updates it                         |
-| `CHANGELOG.md`                  | Release notes; earlier entries come from the GitHub releases                           |
+| File                            | Role                                                                       |
+| ------------------------------- | -------------------------------------------------------------------------- |
+| `.github/workflows/release.yml` | Runs release-please with the release App token                             |
+| `release-please-config.json`    | Release type `node`, tags without a component, and the history start point |
+| `.release-please-manifest.json` | The last released version; release-please reads and updates it             |
+| `CHANGELOG.md`                  | Release notes; earlier entries come from the GitHub releases               |
 
 ## Dependencies
 

@@ -58,12 +58,20 @@ pages point to production.
 
 ## Production checks
 
-- After a release, the **Release** workflow waits for production to serve the
-  new version, then runs the smoke checks against it. See
-  [Releasing](releasing.md).
-- For any other production deployment, run the **Production smoke** workflow
-  from `main` in GitHub Actions. Enter the full commit SHA of the deployment;
-  the workflow refuses to run if it differs from `main`.
+Vercel reports each deployment to GitHub. When a production deployment is
+ready, the **Production smoke** workflow (`production-smoke.yml`) checks it,
+whether or not it is a release:
+
+1. It runs the smoke checks against the deployment's own URL, which serves
+   exactly that commit's build, including the `vercel.json` headers.
+2. It waits up to 5 minutes for the production domain to serve the version in
+   that commit's `package.json`, so a release is confirmed on the live domain.
+
+A newer production deployment cancels the check for an older one. Preview and
+staging deployments are not checked; CI covers pull requests. To check
+production by hand, run
+`SMOKE_BASE_URL=https://gbgabiola.vercel.app npm run test:smoke` from the
+deployed commit.
 
 ## Changing the production domain
 

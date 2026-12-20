@@ -78,8 +78,7 @@ blocks keep their exact text.
 - `src/config/site.ts` holds the title, description, navigation, and links. The
   brand and version come from `package.json`.
 - Every page renders `<meta name="portfolio-version">` with the package version.
-  The smoke checks and the Release workflow use it to confirm which release a
-  deployment serves.
+  The smoke checks use it to confirm which release a deployment serves.
 - `src/config/site-url.ts` reads `SITE_URL` and rejects anything other than an
   HTTPS origin. It defaults to the Vercel production URL and controls canonical
   links, RSS, social metadata, and the sitemap.
