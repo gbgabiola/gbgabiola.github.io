@@ -6,7 +6,6 @@ export default defineConfig([
     'dist/**',
     '.wrangler/**',
     '.astro/**',
-    '.next/**',
     'node_modules/**',
     'test-results/**',
     'playwright-report/**',

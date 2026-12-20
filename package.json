@@ -2,6 +2,15 @@
   "name": "gbgabiola",
   "version": "5.1.1",
   "private": true,
+  "description": "Portfolio and Markdown blog of G, Software Engineer and Full Stack Developer.",
+  "homepage": "https://gbgabiola.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gbgabiola/gbgabiola.github.io.git"
+  },
+  "bugs": "https://github.com/gbgabiola/gbgabiola.github.io/issues",
+  "license": "MIT",
+  "type": "module",
   "engines": {
     "node": "26.x"
   },
@@ -16,6 +25,7 @@
     "typecheck": "astro check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:content && npm run build",
     "test:browser": "playwright test",
     "preview:cloudflare": "wrangler dev --local",
     "check:cloudflare": "wrangler deploy --dry-run --outdir .wrangler/deploy",
@@ -45,11 +55,5 @@
     "typescript": "5.9.3",
     "typescript-eslint": "8.76.0",
     "wrangler": "4.173.1"
-  },
-  "overrides": {
-    "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.10"
-    }
-  },
-  "type": "module"
+  }
 }
