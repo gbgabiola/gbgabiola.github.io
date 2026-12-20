@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: release
+  group: release-main
   cancel-in-progress: false
 
 permissions:
@@ -15,32 +15,32 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      actions: write
-      contents: write
-      issues: write
-      pull-requests: write
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
       version: ${{ steps.release.outputs.version }}
 
     steps:
+      # Pull requests opened with GITHUB_TOKEN don't trigger workflows. An App
+      # token lets the release pull request run the checks the main ruleset
+      # requires.
+      - name: Create a release App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
       - name: Open or update the release pull request
         id: release
         # v5.0.4
         uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc
-
-      # Pull requests opened with GITHUB_TOKEN don't trigger workflows, but
-      # workflow_dispatch does, so run the required checks on the release branch.
-      - name: Run the required checks on the release pull request
-        if: steps.release.outputs.prs_created == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ steps.release.outputs.pr }}
-        run: |
-          branch=$(jq -r .headBranchName <<< "$PR")
-          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
+        with:
+          token: ${{ steps.app-token.outputs.token }}
 
   verify-production:
     needs: release-please

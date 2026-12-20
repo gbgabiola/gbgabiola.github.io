@@ -13,13 +13,16 @@ request titles; nothing is versioned by hand.
    [Conventional Commits](https://www.conventionalcommits.org) title, such as
    `fix(blog): keep the active section visible`. The **Pull request** workflow
    rejects other titles.
-3. Review the Vercel preview and wait for the required `validate` check.
+3. Review the Vercel preview and wait for the required `validate` and `title`
+   checks.
 4. Merge with **Squash and merge**. The pull request title and description
    become the single commit on `main`, and GitHub deletes the branch.
 
-The `Protect main` ruleset enforces this: changes reach `main` only through a
-pull request, squash merging is the only allowed method, `validate` must pass,
-and force pushes and deletion are blocked.
+The `Protect main` ruleset enforces this on the default branch, with no bypass:
+changes reach `main` only through a pull request, squash merging is the only
+allowed method, history stays linear, the `validate` and `title` checks must
+pass, and force pushes and deletion are blocked. Branches don't need to be up
+to date with `main` before merging.
 
 ## Continuous integration
 
@@ -48,13 +51,20 @@ New articles use `docs(blog): …`, so they deploy without a release.
    When there are releasable changes, it opens or updates a pull request titled
    `chore(main): release X.Y.Z`, which bumps `package.json` and
    `.release-please-manifest.json` and adds the entries to `CHANGELOG.md`.
-2. Pull requests opened with the workflow token don't trigger other workflows,
-   so the Release workflow starts `validate` on the release branch itself.
+2. release-please acts as the **gbgabiola-release** GitHub App, so the release
+   pull request is opened by `gbgabiola-release[bot]` and runs the required
+   checks like any other pull request. Pull requests opened with the default
+   workflow token wouldn't trigger them.
 3. Review the release pull request and merge it with **Squash and merge**.
 4. release-please tags the merge commit `vX.Y.Z` and publishes a GitHub
    release with the same notes.
 5. The workflow waits up to 10 minutes for production to serve the new
    `portfolio-version`, then runs the smoke checks against production.
+
+The App's credentials are the `RELEASE_APP_CLIENT_ID` and
+`RELEASE_APP_PRIVATE_KEY` repository secrets. The private key belongs to this
+repository's installation only; rotate it in the App settings and replace the
+secret if it leaks.
 
 Don't edit versions, `CHANGELOG.md`, the manifest, or tags by hand. For a
 deliberate version jump, set `release-as` in `release-please-config.json` for
@@ -62,12 +72,12 @@ one release and remove it afterwards.
 
 ## Release files
 
-| File                            | Role                                                                       |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `.github/workflows/release.yml` | Runs release-please and the post-release production check                  |
-| `release-please-config.json`    | Release type `node`, tags without a component, and the history start point |
-| `.release-please-manifest.json` | The last released version; release-please reads and updates it             |
-| `CHANGELOG.md`                  | Release notes; earlier entries come from the GitHub releases               |
+| File                            | Role                                                                                   |
+| ------------------------------- | -------------------------------------------------------------------------------------- |
+| `.github/workflows/release.yml` | Runs release-please with the release App token, then the post-release production check |
+| `release-please-config.json`    | Release type `node`, tags without a component, and the history start point             |
+| `.release-please-manifest.json` | The last released version; release-please reads and updates it                         |
+| `CHANGELOG.md`                  | Release notes; earlier entries come from the GitHub releases                           |
 
 ## Dependencies
 
