@@ -1,0 +1,76 @@
+# Releasing
+
+The repository follows [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow)
+and [Semantic Versioning](https://semver.org). Versions are set by
+[release-please](https://github.com/googleapis/release-please) from pull
+request titles; nothing is versioned by hand.
+
+## Pull requests
+
+1. Branch from `main` with a short, descriptive name such as
+   `fix/article-contents` or `docs/blog-wsl-systemd`.
+2. Open a pull request to `main` with a
+   [Conventional Commits](https://www.conventionalcommits.org) title, such as
+   `fix(blog): keep the active section visible`. The **Pull request** workflow
+   rejects other titles.
+3. Review the Vercel preview and wait for the required `validate` check.
+4. Merge with **Squash and merge**. The pull request title and description
+   become the single commit on `main`, and GitHub deletes the branch.
+
+The `Protect main` ruleset enforces this: changes reach `main` only through a
+pull request, squash merging is the only allowed method, `validate` must pass,
+and force pushes and deletion are blocked.
+
+## Continuous integration
+
+The **Portfolio validation** workflow (`ci.yml`) runs on every pull request and
+push to `main`. It installs dependencies, then runs lint, formatting, type
+checks, content tests, the build, a Cloudflare deployment dry run, the smoke
+checks against a local server, and the browser tests. Its `validate` job is the
+required check.
+
+## Versions
+
+The squash commit title decides the next version:
+
+| Title                                                                         | Release           | Example       |
+| ----------------------------------------------------------------------------- | ----------------- | ------------- |
+| `fix:` or `perf:`                                                             | Patch             | 5.1.1 → 5.1.2 |
+| `feat:`                                                                       | Minor             | 5.1.1 → 5.2.0 |
+| `!` after the type, or a `BREAKING CHANGE:` footer                            | Major             | 5.1.1 → 6.0.0 |
+| `docs:`, `chore:`, `ci:`, `build:`, `refactor:`, `test:`, `style:`, `revert:` | None on their own | —             |
+
+New articles use `docs(blog): …`, so they deploy without a release.
+
+## Release flow
+
+1. After each merge to `main`, the **Release** workflow runs release-please.
+   When there are releasable changes, it opens or updates a pull request titled
+   `chore(main): release X.Y.Z`, which bumps `package.json` and
+   `.release-please-manifest.json` and adds the entries to `CHANGELOG.md`.
+2. Pull requests opened with the workflow token don't trigger other workflows,
+   so the Release workflow starts `validate` on the release branch itself.
+3. Review the release pull request and merge it with **Squash and merge**.
+4. release-please tags the merge commit `vX.Y.Z` and publishes a GitHub
+   release with the same notes.
+5. The workflow waits up to 10 minutes for production to serve the new
+   `portfolio-version`, then runs the smoke checks against production.
+
+Don't edit versions, `CHANGELOG.md`, the manifest, or tags by hand. For a
+deliberate version jump, set `release-as` in `release-please-config.json` for
+one release and remove it afterwards.
+
+## Release files
+
+| File                            | Role                                                                       |
+| ------------------------------- | -------------------------------------------------------------------------- |
+| `.github/workflows/release.yml` | Runs release-please and the post-release production check                  |
+| `release-please-config.json`    | Release type `node`, tags without a component, and the history start point |
+| `.release-please-manifest.json` | The last released version; release-please reads and updates it             |
+| `CHANGELOG.md`                  | Release notes; earlier entries come from the GitHub releases               |
+
+## Dependencies
+
+Dependabot opens one grouped pull request a month for npm and one for GitHub
+Actions, with minor and patch updates only. Major updates are done by hand in
+their own pull requests. Third-party actions are pinned to a full commit SHA.
