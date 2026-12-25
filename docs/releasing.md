@@ -87,6 +87,11 @@ Dependabot opens one grouped pull request a month for npm and one for GitHub
 Actions, with minor and patch updates only. Major updates are done by hand in
 their own pull requests. Third-party actions are pinned to a full commit SHA.
 
-`overrides` in `package.json` raises `css-what` to 8.1.0, which fixes security
-advisories that `svgo`, an Astro dependency, still pins to 7.x. Remove the
-override once `npm view svgo dependencies` lists `css-what` 8.1.0 or later.
+`overrides` in `package.json` raises two packages that `svgo`, an Astro
+dependency, still pins to older major versions with security advisories:
+
+- `css-what` 8.1.0. Remove the override once `npm view svgo dependencies` lists
+  `css-what` 8.1.0 or later.
+- `css-select` 7.0.0, which brings in a fixed `domutils` (4.1.0 or later).
+  Remove the override once `npm view svgo dependencies` lists `css-select` 7.0.0
+  or later.
