@@ -17,9 +17,9 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      # Pull requests opened with GITHUB_TOKEN don't trigger workflows. An App
-      # token lets the release pull request run the checks the main ruleset
-      # requires.
+      # GitHub holds workflow runs on pull requests opened with GITHUB_TOKEN
+      # until someone approves them. An App token lets the checks the main
+      # ruleset requires start on their own.
       - name: Create a release App token
         id: app-token
         uses: actions/create-github-app-token@v3
