@@ -53,8 +53,8 @@ New articles use `docs(blog): …`, so they deploy without a release.
    `.release-please-manifest.json` and adds the entries to `CHANGELOG.md`.
 2. release-please acts as the **gbgabiola-release** GitHub App, so the release
    pull request is opened by `gbgabiola-release[bot]` and runs the required
-   checks like any other pull request. Pull requests opened with the default
-   workflow token wouldn't trigger them.
+   checks like any other pull request. If the default workflow token
+   opened it, GitHub would hold those checks until someone approved them.
 3. Review the release pull request and merge it with **Squash and merge**.
 4. release-please tags the merge commit `vX.Y.Z` and publishes a GitHub
    release with the same notes.
