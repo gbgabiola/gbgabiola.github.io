@@ -1,30 +1,60 @@
 ---
 import { blogTags, formatPostDate, postSearchText } from '@/content/posts';
 import styles from '@/styles/blog.module.css';
+type Post = import('@/content/posts').Post;
 interface Props {
-  posts: readonly import('@/content/posts').Post[];
+  posts: readonly Post[];
   searchable?: boolean;
+  /** Leads with the newest article, then groups the rest by month. */
+  byMonth?: boolean;
 }
-const { posts, searchable = false } = Astro.props;
+const { posts, searchable = false, byMonth = false } = Astro.props;
+const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
+const monthName = new Intl.DateTimeFormat('en', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+type Group = { month?: string; lead?: boolean; posts: Post[] };
+const groups: Group[] = [];
+if (byMonth) {
+  const [lead, ...rest] = sorted;
+  if (lead) groups.push({ lead: true, posts: [lead] });
+  for (const post of rest) {
+    const month = monthName.format(new Date(post.date));
+    const current = groups.at(-1);
+    if (current?.month === month) current.posts.push(post);
+    else groups.push({ month, posts: [post] });
+  }
+} else {
+  groups.push({ posts: sorted });
+}
 ---
 
-<ul class={styles.posts}>
-  {[...posts]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .map((post) => (
-      <li data-search-text={searchable ? postSearchText(post) : undefined}>
-        <article>
-          <time datetime={post.date}>{formatPostDate(post.date)}</time>
-          <h2>
-            <a href={`/blog/${post.slug}`}>{post.title}</a>
-          </h2>
-          <p>{post.summary}</p>
-          {searchable && (
-            <p class={styles.resultTags}>
-              {post.tags.map((tag) => blogTags[tag]).join(' · ')}
-            </p>
-          )}
-        </article>
-      </li>
-    ))}
-</ul>
+{groups.map((group) => (
+  <div class:list={[styles.group, group.lead && `band ${styles.lead}`]}>
+    {group.month && <h2 class={styles.month}>{group.month}</h2>}
+    <ul class:list={[styles.posts, group.month && styles.columns]}>
+      {group.posts.map((post) => {
+        const Heading = group.month ? 'h3' : 'h2';
+        return (
+          <li data-search-text={searchable ? postSearchText(post) : undefined}>
+            <article>
+              <time datetime={post.date}>{formatPostDate(post.date)}</time>
+              <Heading class={styles.postTitle}>
+                <a href={`/blog/${post.slug}`}>{post.title}</a>
+              </Heading>
+              <p>{post.summary}</p>
+              {searchable && (
+                <p class={styles.resultTags}>
+                  {post.tags.map((tag) => blogTags[tag]).join(' · ')}
+                </p>
+              )}
+            </article>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+))}

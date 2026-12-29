@@ -14,7 +14,10 @@ const related = getRelatedArticles(posts, slug);
 
 <div class="article-end">
   {related.length > 0 && (
-    <nav class="related-articles" aria-labelledby="related-articles-heading">
+    <nav
+      class="band related-articles"
+      aria-labelledby="related-articles-heading"
+    >
       <h2 id="related-articles-heading">Related articles</h2>
       <ul role="list">
         {related.map(({ article, tag }) => (
@@ -42,10 +45,8 @@ const related = getRelatedArticles(posts, slug);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
-    max-width: 44rem;
     margin-top: 3rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--band);
   }
 
   nav:not(.related-articles) {
@@ -62,22 +63,16 @@ const related = getRelatedArticles(posts, slug);
   }
 
   .related-articles h2 {
-    margin: 0 0 0.85rem;
-    font-size: 1.125rem;
+    margin: 0 0 1.25rem;
   }
 
   .related-articles ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.5rem clamp(1.5rem, 4vw, 3rem);
     margin: 0;
-    padding-inline-start: 1.2rem;
-    list-style: disc;
-  }
-
-  .related-articles li + li {
-    margin-top: 0.7rem;
-  }
-
-  .related-articles li::marker {
-    color: var(--muted);
+    padding: 0;
+    list-style: none;
   }
 
   .related-articles a {
@@ -85,9 +80,13 @@ const related = getRelatedArticles(posts, slug);
   }
 
   .related-articles strong {
+    display: block;
+    margin-bottom: 0.5rem;
     color: var(--foreground);
-    font-size: 1rem;
-    font-weight: 500;
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.2;
     text-decoration: underline;
     text-underline-offset: 0.2em;
     text-decoration-color: var(--border);
@@ -103,10 +102,9 @@ const related = getRelatedArticles(posts, slug);
 
   .related-articles span {
     display: inline-block;
-    margin-inline-start: 0.5rem;
     padding: 0.05rem 0.35rem;
     border: 1px solid var(--border);
-    border-radius: 0.3rem;
+    border-radius: var(--radius);
     color: var(--muted);
     font-size: 0.75rem;
     line-height: 1.5;
@@ -120,7 +118,7 @@ const related = getRelatedArticles(posts, slug);
 
   .article-end :global(.blog-support) {
     padding: 1rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius);
     background: var(--surface);
   }
 

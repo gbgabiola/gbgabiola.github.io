@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import { site } from '@/config/site';
 import { sitePath } from '@/lib/site-path';
 import Header from '@/components/layout/site-header.astro';
@@ -51,6 +52,8 @@ const socialImage = new URL('/opengraph-image', site.url).href;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
     <meta name="twitter:creator" content="@gbgabiola" />
+    <Font cssVariable="--font-sans-text" preload />
+    <Font cssVariable="--font-serif" preload />
     <script is:inline>
       (() => {
         let theme = 'system';

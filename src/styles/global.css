@@ -24,35 +24,60 @@
   }
   :root {
     color-scheme: dark;
-    --background: #171b21;
-    --surface: #20262f;
-    --foreground: #f3f5f7;
-    --muted: #b1bbc8;
+    --background: #121414;
+    --surface: #1c1f1f;
+    --foreground: #f1f2f0;
+    --muted: #b2b7b6;
     --primary: #5fe2d1;
-    --border: #46515e;
-    --container: 1120px;
-    --gutter: clamp(1.25rem, 4vw, 2rem);
+    --border: #393e3e;
+    --band: #00483f;
+    --radius: 0;
+    --container: 1200px;
+    --gutter: clamp(1.25rem, 4vw, 2.5rem);
+    --shell-pad: clamp(1.75rem, 4vw, 3.5rem);
   }
   :root[data-theme='light'] {
     color-scheme: light;
-    --background: #fafaf8;
-    --surface: #fff;
-    --foreground: #1b2530;
-    --muted: #4f5d6c;
-    --primary: #006a60;
-    --border: #cbd2d8;
+    --background: #fff;
+    --surface: #f3f5f4;
+    --foreground: #121414;
+    --muted: #535a59;
+    --primary: #00695f;
+    --border: #ccd2d0;
+    --band: #005f56;
+  }
+  /* The one full-width teal band on a page. It re-scopes the tokens for
+     everything inside and reaches both edges without sideways scroll. */
+  .band,
+  :root[data-theme='light'] .band {
+    --background: var(--band);
+    --surface: var(--band);
+    --foreground: #fff;
+    --muted: #d3ebe6;
+    --primary: #c4f7ee;
+    --border: #5b9d95;
+    padding-block: clamp(2rem, 5vw, 4rem);
+    border: 0 solid transparent;
+    border-image: conic-gradient(var(--band) 0 0) fill 0 / 0 / 0 100vw;
+    background-color: var(--band);
+    color: #fff;
+  }
+  /* A band that closes the page meets the footer. */
+  .band-last {
+    margin-bottom: calc(-1 * var(--shell-pad));
+  }
+  @media (forced-colors: active) {
+    .band {
+      border-image: none;
+    }
   }
   body {
     display: flex;
     flex-direction: column;
     min-height: 100svh;
     margin: 0;
-    font-family:
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      sans-serif;
+    font-family: var(--font-sans-text);
+    font-size: 1.0625rem;
     color: var(--foreground);
     background: var(--background);
     line-height: 1.65;
@@ -83,16 +108,20 @@
   h1,
   h2,
   h3 {
-    line-height: 1.2;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    line-height: 1.15;
     text-wrap: balance;
   }
   h1 {
-    font-size: clamp(2.1rem, 5.5vw, 3.8rem);
-    letter-spacing: -0.035em;
+    font-size: clamp(2.4rem, 7vw, 5.25rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
     margin: 0 0 1.25rem;
   }
   h2 {
-    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    letter-spacing: -0.015em;
     margin: 0 0 1.25rem;
   }
   p {
@@ -101,68 +130,14 @@
   .page-shell {
     flex: 1;
     max-width: var(--container);
-    margin: auto;
+    margin: 0 auto;
     width: 100%;
-    padding: clamp(2rem, 6vw, 4rem) var(--gutter);
+    padding: var(--shell-pad) var(--gutter);
   }
+  /* Contact fills the space between header and footer on one screen. */
   .page-shell:has(> .viewport-page) {
     display: grid;
-    align-items: center;
-    padding-block: clamp(1rem, 4svh, 3rem);
-  }
-  .viewport-page {
-    display: grid;
-    gap: clamp(1rem, 4svh, 2.5rem);
-    min-width: 0;
-  }
-  .viewport-page h1 {
-    margin: 0;
-  }
-  .eyebrow {
-    margin: 0 0 0.65rem;
-    color: var(--primary);
-    font-size: 0.8rem;
-    font-weight: 650;
-    letter-spacing: 0.06em;
-  }
-  .display-heading {
-    margin: 0;
-    font-size: clamp(2.5rem, 7.7vw, 6.75rem);
-    line-height: 0.98;
-    letter-spacing: -0.07em;
-  }
-  .intro-copy {
-    margin: 0.65rem 0 0;
-    color: var(--muted);
-    font-size: clamp(1rem, 1.8vw, 1.2rem);
-    line-height: 1.45;
-  }
-  @media (max-width: 720px), (max-height: 600px) {
-    .page-shell:has(> .viewport-page) {
-      padding-block: 0.9rem;
-    }
-
-    .viewport-page {
-      gap: 1rem;
-    }
-
-    .display-heading {
-      font-size: clamp(2rem, 7vw, 3.5rem);
-    }
-
-    .viewport-page h1 {
-      font-size: clamp(1.75rem, 5vw, 2.5rem);
-      line-height: 1.08;
-    }
-  }
-  @media (min-width: 721px) and (max-height: 500px) {
-    .page-shell:has(> .viewport-page) {
-      padding-block: 0.7rem;
-    }
-
-    .display-heading {
-      font-size: clamp(2rem, 5vw, 2.5rem);
-    }
+    padding-block: 0;
   }
   .skip-link {
     position: fixed;

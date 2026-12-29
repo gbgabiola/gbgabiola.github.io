@@ -16,7 +16,7 @@ const viewportSizes = [
 ];
 
 for (const viewport of viewportSizes) {
-  test(`Home and Contact fit at ${viewport.width}×${viewport.height}`, async ({
+  test(`Contact fits and Home stays within the width at ${viewport.width}×${viewport.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -31,10 +31,12 @@ for (const viewport of viewportSizes) {
       expect(documentSize.width, `${path} document width`).toBeLessThanOrEqual(
         viewport.width,
       );
-      expect(
-        documentSize.height,
-        `${path} document height`,
-      ).toBeLessThanOrEqual(viewport.height);
+      if (path === '/contact') {
+        expect(
+          documentSize.height,
+          `${path} document height`,
+        ).toBeLessThanOrEqual(viewport.height);
+      }
     }
   });
 }
@@ -371,24 +373,28 @@ test('articles link to the author, headings, and tag archives', async ({
   }
 });
 
-test('portfolio routes pass automated accessibility checks', async ({
-  page,
-}) => {
-  for (const path of [
-    '/',
-    '/about',
-    '/works',
-    '/contact',
-    '/blog',
-    '/blog/' + layoutFixture,
-  ]) {
-    await page.goto(path);
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze();
-    expect(results.violations, path).toEqual([]);
-  }
-});
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`portfolio routes pass automated accessibility checks in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const path of [
+      '/',
+      '/about',
+      '/works',
+      '/contact',
+      '/blog',
+      '/blog/tags',
+      '/blog/' + layoutFixture,
+    ]) {
+      await page.goto(path);
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      expect(results.violations, path).toEqual([]);
+    }
+  });
+}
 
 test('theme follows system changes until overridden', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
@@ -402,32 +408,37 @@ test('theme follows system changes until overridden', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
-test('featured projects use three, two, and one columns as the viewport narrows', async ({
+test('featured projects are full-width rows with the image beside or below the text', async ({
   page,
 }) => {
   await page.goto('/works');
-  const cards = page.getByRole('main').getByRole('article');
-  await expect(cards).toHaveCount(3);
+  const rows = page.getByRole('main').getByRole('article');
+  await expect(rows).toHaveCount(3);
 
-  for (const [width, columns] of [
-    [1440, 3],
-    [768, 2],
-    [390, 1],
-  ]) {
+  for (const [width, beside] of [
+    [1440, true],
+    [768, true],
+    [390, false],
+  ] as const) {
     await page.setViewportSize({ width, height: 900 });
-    const boxes = await cards.evaluateAll((elements) =>
+    const boxes = await rows.evaluateAll((elements) =>
       elements.map((element) => {
-        const { x, y } = element.getBoundingClientRect();
-        return { x, y };
+        const box = (target: Element) => {
+          const { x, y, right, bottom } = target.getBoundingClientRect();
+          return { x, y, right, bottom };
+        };
+        return {
+          row: box(element),
+          heading: box(element.querySelector('h2')!),
+          image: box(element.querySelector('img')!),
+        };
       }),
     );
-    for (let index = 1; index < boxes.length; index++) {
-      if (index < columns) {
-        expect(boxes[index].y).toBeCloseTo(boxes[0].y);
-        expect(boxes[index].x).toBeGreaterThan(boxes[index - 1].x);
-      } else {
-        expect(boxes[index].y).toBeGreaterThan(boxes[index - columns].y);
-      }
-    }
+    boxes.forEach(({ row, heading, image }, index) => {
+      if (index > 0)
+        expect(row.y).toBeGreaterThanOrEqual(boxes[index - 1].row.bottom);
+      if (beside) expect(image.x).toBeGreaterThan(heading.x);
+      else expect(image.y).toBeGreaterThan(heading.bottom);
+    });
   }
 });

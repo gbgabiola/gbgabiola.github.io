@@ -9,7 +9,7 @@ import styles from '@/styles/blog.module.css';
   title="Articles"
   description="Notes from G on building web applications and maintaining this portfolio."
 >
-  <div class={styles.column}>
+  <div>
     <header class={styles.intro}>
       <h1>Articles</h1>
       <p>Notes on building for the web and maintaining this portfolio.</p>
@@ -17,7 +17,7 @@ import styles from '@/styles/blog.module.css';
       <span aria-hidden="true"> · </span>
       <a href="/feed.xml">RSS feed</a>
     </header>
-    <ArticleSearch />
+    <ArticleSearch byMonth />
     <BlogSupport variant="index" />
   </div>
 </Layout>

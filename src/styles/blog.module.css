@@ -1,5 +1,5 @@
 .column {
-  max-width: 44rem;
+  max-width: 54rem;
 }
 
 .intro {
@@ -26,17 +26,75 @@
 }
 
 .posts li {
-  padding: 1rem 0;
+  padding: 1.25rem 0;
   border-top: 1px solid var(--border);
 }
 
-.posts h2 {
-  margin: 0.25rem 0 0.5rem;
-  font-size: 1.4rem;
+.posts .postTitle {
+  margin: 0.25rem 0 0.4rem;
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+}
+
+.postTitle a {
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.postTitle a:is(:hover, :focus-visible) {
+  color: var(--primary);
+  text-decoration: underline;
 }
 
 .posts p {
   margin: 0;
+  color: var(--muted);
+}
+
+/* Search hides articles; a month with none left goes with them. */
+.group:not(:has(li:not([hidden]))) {
+  display: none;
+}
+
+.lead {
+  margin-block: 1.5rem clamp(1.5rem, 4vw, 3rem);
+}
+
+.lead li {
+  padding: 0;
+  border: 0;
+}
+
+.lead .postTitle {
+  max-width: 20em;
+  margin: 0.5rem 0 1rem;
+  font-size: clamp(2rem, 5.2vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.lead p {
+  font-size: 1.2rem;
+}
+
+.month {
+  margin: 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--foreground);
+  font-size: 1.25rem;
+  letter-spacing: 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  padding-bottom: 1.5rem;
+}
+
+@media (max-width: 720px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .content h2 {
@@ -46,7 +104,7 @@
 .content pre {
   padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: 0.65rem;
+  border-radius: var(--radius);
   background: var(--surface);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -93,7 +151,7 @@
   display: inline-block;
   padding: 0.05rem 0.5rem;
   border: 1px solid var(--border);
-  border-radius: 0.4rem;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -116,10 +174,9 @@
 }
 
 :global(.article-contents) {
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.65rem;
-  background: var(--surface);
+  padding-top: 1rem;
+  border-top: 1px solid var(--foreground);
+  font-size: 0.95rem;
 }
 
 :global(.article-contents) h2 {
@@ -164,10 +221,27 @@
   margin-top: 0;
 }
 
+.article > .intro h1 {
+  max-width: 17em;
+  margin: 0.75rem 0 1.25rem;
+  font-size: clamp(2.1rem, 5.4vw, 4.25rem);
+}
+
+.article > .intro {
+  max-width: none;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+:global(.article-body) {
+  max-width: 42rem;
+  font-size: 1.125rem;
+}
+
 @media (min-width: 900px) {
   .article {
     display: grid;
-    grid-template-columns: minmax(0, 44rem) minmax(12rem, 1fr);
+    grid-template-columns: minmax(0, 52rem) minmax(14rem, 19rem);
+    justify-content: space-between;
     align-items: start;
     column-gap: clamp(1.5rem, 4vw, 3rem);
   }

@@ -2,25 +2,18 @@
 import { Image } from 'astro:assets';
 interface Props {
   projects: readonly import('@/content/projects').Project[];
+  headingLevel?: 'h2' | 'h3';
 }
-const { projects } = Astro.props;
+const { projects, headingLevel: Heading = 'h2' } = Astro.props;
 ---
 
-<div class="grid grid-cols-1 gap-5 min-[641px]:grid-cols-2 min-[961px]:grid-cols-3">
+<div class="rows">
   {projects.map((project) => (
-    <article class="flex flex-col overflow-hidden rounded-[0.9rem] border border-solid border-line bg-surface">
-      <Image
-        src={project.image}
-        loading="eager"
-        alt=""
-        widths={[340, 640, 960, 1280]}
-        sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 340px"
-        class="block aspect-[8/5] h-auto w-full object-cover object-top"
-      />
-      <div class="flex flex-1 flex-col p-5">
-        <h2 class="m-0 mb-3 text-[1.25rem]">{project.name}</h2>
+    <article>
+      <div class="words">
+        <Heading class="name">{project.name}</Heading>
         <p>{project.summary}</p>
-        <ul class="mt-auto mb-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-[0.9rem]">
+        <ul>
           <li>
             <a href={project.href} aria-label={`Live site for ${project.name}`}>
               Live site
@@ -36,6 +29,64 @@ const { projects } = Astro.props;
           </li>
         </ul>
       </div>
+      <Image
+        src={project.image}
+        loading="eager"
+        alt=""
+        widths={[400, 720, 1080, 1440]}
+        sizes="(max-width: 720px) 100vw, 720px"
+      />
     </article>
   ))}
 </div>
+
+<style>
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1.25rem clamp(1.5rem, 5vw, 5rem);
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--foreground);
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .name {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 4.6vw, 3.75rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+  p {
+    max-width: 32ch;
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+    line-height: 1.45;
+  }
+  ul {
+    display: flex;
+    gap: 1.5rem;
+    margin: auto 0 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 600;
+  }
+  article :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid var(--border);
+  }
+  @media (max-width: 720px) {
+    article {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .name {
+      margin-bottom: 0.5rem;
+    }
+  }
+</style>

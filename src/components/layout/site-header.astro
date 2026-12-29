@@ -4,11 +4,11 @@ import Navigation from './navigation.astro';
 import ThemeSwitch from '@/components/theme/theme-switch.astro';
 ---
 
-<header class="sticky top-0 z-10 border-0 border-b border-solid border-line bg-page">
-  <div class="mx-auto flex max-w-(--container) items-center justify-between gap-4 px-(--gutter) py-4 [@media(max-width:640px)]:gap-2 [@media(max-width:640px)]:px-[min(var(--gutter),3vw)] [@media(max-width:640px)]:py-[0.35rem] [@media(max-height:500px)]:py-2">
+<header class="sticky top-0 z-10 border-0 border-b border-solid border-ink bg-page">
+  <div class="mx-auto flex max-w-(--container) items-center justify-between gap-4 px-(--gutter) py-3 [@media(max-width:640px)]:gap-2 [@media(max-width:640px)]:px-[min(var(--gutter),3vw)] [@media(max-width:640px)]:py-[0.35rem] [@media(max-height:500px)]:py-2">
     <a
       href="/"
-      class="inline-grid min-h-9 min-w-9 flex-none place-items-center rounded-[0.55rem] border border-solid border-line font-[750] leading-none text-accent no-underline hover:border-accent"
+      class="inline-grid min-h-9 min-w-9 flex-none place-items-center justify-items-start font-(family-name:--font-serif) text-[2.25rem] font-[700] leading-none text-ink no-underline hover:text-accent [@media(max-width:640px)]:text-[1.9rem]"
       aria-label={`${profile.nickname} home`}
     >
       {profile.nickname}
