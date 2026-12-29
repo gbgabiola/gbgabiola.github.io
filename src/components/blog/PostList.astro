@@ -4,26 +4,35 @@ import styles from '@/styles/blog.module.css';
 interface Props {
   posts: readonly import('@/content/posts').Post[];
   searchable?: boolean;
+  /** Shows the newest article as a large feature above the list. */
+  featureLatest?: boolean;
 }
-const { posts, searchable = false } = Astro.props;
+const { posts, searchable = false, featureLatest = false } = Astro.props;
 ---
 
 <ul class={styles.posts}>
   {[...posts]
     .sort((a, b) => b.date.localeCompare(a.date))
-    .map((post) => (
-      <li data-search-text={searchable ? postSearchText(post) : undefined}>
+    .map((post, index) => (
+      <li
+        class:list={{
+          [`field ${styles.feature}`]: featureLatest && index === 0,
+        }}
+        data-search-text={searchable ? postSearchText(post) : undefined}
+      >
         <article>
           <time datetime={post.date}>{formatPostDate(post.date)}</time>
-          <h2>
-            <a href={`/blog/${post.slug}`}>{post.title}</a>
-          </h2>
-          <p>{post.summary}</p>
-          {searchable && (
-            <p class={styles.resultTags}>
-              {post.tags.map((tag) => blogTags[tag]).join(' · ')}
-            </p>
-          )}
+          <div>
+            <h2>
+              <a href={`/blog/${post.slug}`}>{post.title}</a>
+            </h2>
+            <p>{post.summary}</p>
+            {searchable && (
+              <p class={styles.resultTags}>
+                {post.tags.map((tag) => blogTags[tag]).join(' · ')}
+              </p>
+            )}
+          </div>
         </article>
       </li>
     ))}

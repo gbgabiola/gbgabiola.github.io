@@ -24,7 +24,7 @@ const { Content } = await render(entry);
 <Layout title={post.title} description={post.summary}>
   <ArticleSearch mode="dialog" />
   <article class={styles.article}>
-    <header class={`${styles.column} ${styles.intro}`}>
+    <header class={`field bleed ${styles.intro} ${styles.titleBand}`}>
       <a href="/blog" class={styles.mobileBack}>
         ← All articles
       </a>

@@ -1,5 +1,5 @@
 .column {
-  max-width: 44rem;
+  max-width: 60rem;
 }
 
 .intro {
@@ -26,17 +26,74 @@
 }
 
 .posts li {
-  padding: 1rem 0;
+  padding: 1.5rem 0;
   border-top: 1px solid var(--border);
 }
 
+.posts article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
+  gap: 0.25rem clamp(1rem, 3vw, 2.5rem);
+}
+
+.posts time {
+  padding-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .posts h2 {
-  margin: 0.25rem 0 0.5rem;
-  font-size: 1.4rem;
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+}
+
+.posts h2 a {
+  color: var(--foreground);
+  text-decoration-color: var(--border);
+}
+
+.posts h2 a:is(:hover, :focus-visible) {
+  color: var(--primary);
+  text-decoration-color: currentColor;
 }
 
 .posts p {
   margin: 0;
+  color: var(--muted);
+}
+
+/* The newest article opens the list as a full-width teal feature. */
+.posts .feature {
+  margin-bottom: 1rem;
+  padding: clamp(1.5rem, 4.5vw, 3.5rem);
+  border: 0;
+}
+
+.posts .feature + li {
+  border-top: 0;
+}
+
+.feature article {
+  display: block;
+}
+
+.posts .feature h2 {
+  max-width: 22em;
+  margin: 0.6rem 0 1rem;
+  font-size: clamp(1.75rem, 4.2vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.posts .feature p {
+  font-size: 1.1rem;
+}
+
+@media (max-width: 640px) {
+  .posts article {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .content h2 {
@@ -45,8 +102,7 @@
 
 .content pre {
   padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.65rem;
+  border-left: 4px solid var(--primary);
   background: var(--surface);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -93,12 +149,23 @@
   display: inline-block;
   padding: 0.05rem 0.5rem;
   border: 1px solid var(--border);
-  border-radius: 0.4rem;
   background: var(--surface);
+}
+
+.titleBand {
+  margin-bottom: clamp(1.75rem, 4vw, 3rem);
+  padding-bottom: clamp(1.75rem, 4vw, 3rem);
+}
+
+.titleBand h1 {
+  max-width: 20em;
+  margin: 0.75rem 0 1rem;
+  font-size: clamp(1.9rem, 4vw, 3.25rem);
 }
 
 .content {
   max-width: 44rem;
+  font-size: 1.0625rem;
 }
 
 /* The sidebar and its "In this article" contents are intentionally hidden
@@ -116,10 +183,8 @@
 }
 
 :global(.article-contents) {
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.65rem;
-  background: var(--surface);
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
 }
 
 :global(.article-contents) h2 {
@@ -167,7 +232,8 @@
 @media (min-width: 900px) {
   .article {
     display: grid;
-    grid-template-columns: minmax(0, 44rem) minmax(12rem, 1fr);
+    grid-template-columns: minmax(0, 46rem) minmax(14rem, 22rem);
+    justify-content: space-between;
     align-items: start;
     column-gap: clamp(1.5rem, 4vw, 3rem);
   }
@@ -196,11 +262,15 @@
     grid-column: 2;
     grid-row: 1 / span 2;
     max-height: calc(100dvh - 7rem);
-    padding: 0.35rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    background: var(--background);
     overflow-y: auto;
   }
 
   :global(.article-body) {
+    max-width: 44rem;
+    font-size: 1.0625rem;
     grid-column: 1;
     grid-row: 2;
   }

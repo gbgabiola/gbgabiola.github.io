@@ -9,15 +9,26 @@ import Layout from '@/layouts/Base.astro';
   title="Works"
   description="Explore G’s featured projects, including Caffeinawa, EM Carpentry, and FBCSI."
 >
-  <header class="mb-10">
-    <h1 class="display-heading text-[clamp(2.5rem,7vw,5.5rem)]">
-      Featured projects
-    </h1>
+  <header class="field bleed page-top">
+    <h1>Featured projects</h1>
   </header>
   <ProjectGrid projects={projects} />
-  <p class="mt-8 mb-0">
+  <p class="more">
     <a href="https://github.com/gbgabiola?tab=repositories">
       See more projects on GitHub <span aria-hidden="true">↗</span>
     </a>
   </p>
 </Layout>
+
+<style>
+  header {
+    padding-bottom: clamp(6.5rem, 13vw, 11rem);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 8vw, 6rem);
+  }
+  .more {
+    margin: clamp(2rem, 5vw, 3.5rem) 0 0;
+  }
+</style>

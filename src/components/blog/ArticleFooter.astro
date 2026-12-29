@@ -106,7 +106,7 @@ const related = getRelatedArticles(posts, slug);
     margin-inline-start: 0.5rem;
     padding: 0.05rem 0.35rem;
     border: 1px solid var(--border);
-    border-radius: 0.3rem;
+    border-radius: var(--radius);
     color: var(--muted);
     font-size: 0.75rem;
     line-height: 1.5;
@@ -120,7 +120,7 @@ const related = getRelatedArticles(posts, slug);
 
   .article-end :global(.blog-support) {
     padding: 1rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius);
     background: var(--surface);
   }
 

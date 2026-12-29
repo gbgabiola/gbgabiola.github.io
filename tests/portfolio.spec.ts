@@ -371,24 +371,28 @@ test('articles link to the author, headings, and tag archives', async ({
   }
 });
 
-test('portfolio routes pass automated accessibility checks', async ({
-  page,
-}) => {
-  for (const path of [
-    '/',
-    '/about',
-    '/works',
-    '/contact',
-    '/blog',
-    '/blog/' + layoutFixture,
-  ]) {
-    await page.goto(path);
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze();
-    expect(results.violations, path).toEqual([]);
-  }
-});
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`portfolio routes pass automated accessibility checks in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const path of [
+      '/',
+      '/about',
+      '/works',
+      '/contact',
+      '/blog',
+      '/blog/tags',
+      '/blog/' + layoutFixture,
+    ]) {
+      await page.goto(path);
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      expect(results.violations, path).toEqual([]);
+    }
+  });
+}
 
 test('theme follows system changes until overridden', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });

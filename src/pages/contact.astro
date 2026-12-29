@@ -20,42 +20,23 @@ import Layout from '@/layouts/Base.astro';
   title="Contact"
   description="Get in touch with G about part-time remote work and web projects."
 >
-  <div class="viewport-page">
-    <header>
-      <h1>Let’s build something useful.</h1>
-      <p class="intro-copy">
-        {profile.availability} Tell me what you’re building.
-      </p>
-    </header>
+  <div class="viewport-page field contact">
+    <div class="inner">
+      <header>
+        <h1>Let’s build something useful.</h1>
+        <p>{profile.availability} Tell me what you’re building.</p>
+      </header>
 
-    <div class="grid grid-cols-2 gap-[clamp(0.75rem,2.5vw,1.5rem)] [@media(max-width:600px)]:grid-cols-1 [@media(max-width:600px)]:gap-2">
-      <section
-        class="rounded-2xl border border-solid border-line bg-surface p-[clamp(0.75rem,2.5vw,1.5rem)] [@media(max-width:600px)]:p-[0.65rem]"
-        aria-labelledby="contact-heading"
-      >
-        <h2
-          class="m-0 mb-[0.55rem] text-[clamp(1.05rem,2vw,1.4rem)] [@media(max-width:600px)]:mb-[0.4rem]"
-          id="contact-heading"
-        >
-          Get in touch
-        </h2>
-        <ul class="m-0 grid list-none gap-[0.35rem] p-0 text-[0.875rem] leading-[1.35] [@media(max-width:600px)]:grid-cols-3 [@media(max-width:600px)]:gap-x-[0.2rem] [@media(max-height:500px)]:gap-y-[0.2rem]">
-          <li class="[@media(max-width:600px)]:col-span-full">
-            <a
-              class="inline-flex items-center gap-2"
-              href={`mailto:${profile.email}`}
-            >
-              <ContactIcon definition={faEnvelope} />
-              {profile.email}
-            </a>
-          </li>
+      <section aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Get in touch</h2>
+        <a class="email" href={`mailto:${profile.email}`}>
+          <ContactIcon definition={faEnvelope} />
+          <span>{profile.email}</span>
+        </a>
+        <ul>
           {profile.socialLinks.map(({ platform, label, username, href }) => (
             <li>
-              <a
-                class="inline-flex items-center gap-2 [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:items-start [@media(max-width:600px)]:gap-[0.15rem] [@media(max-width:600px)]:text-[0.75rem]"
-                href={href}
-                aria-label={`${label}: ${username}`}
-              >
+              <a href={href} aria-label={`${label}: ${username}`}>
                 <ContactIcon definition={socialIcons[platform]} />
                 {username}
               </a>
@@ -64,17 +45,9 @@ import Layout from '@/layouts/Base.astro';
         </ul>
       </section>
 
-      <section
-        class="rounded-2xl border border-solid border-line bg-surface p-[clamp(0.75rem,2.5vw,1.5rem)] [@media(max-width:600px)]:p-[0.65rem]"
-        aria-labelledby="resume-heading"
-      >
-        <h2
-          class="m-0 mb-[0.55rem] text-[clamp(1.05rem,2vw,1.4rem)] [@media(max-width:600px)]:mb-[0.4rem]"
-          id="resume-heading"
-        >
-          Experience at a glance
-        </h2>
-        <div class="flex flex-wrap items-center gap-x-[0.8rem] gap-y-[0.35rem]">
+      <section class="resume" aria-labelledby="resume-heading">
+        <h2 id="resume-heading">Experience at a glance</h2>
+        <div>
           <ResumeLink />
           <a href={profile.resume.viewUrl}>View online</a>
         </div>
@@ -82,3 +55,77 @@ import Layout from '@/layouts/Base.astro';
     </div>
   </div>
 </Layout>
+
+<style>
+  .inner {
+    display: grid;
+    align-content: center;
+    gap: clamp(0.9rem, 5svh, 3.5rem);
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding: clamp(0.75rem, 4svh, 3rem) var(--gutter);
+  }
+  h1 {
+    max-width: 12em;
+    margin: 0;
+    font-size: min(clamp(2rem, 6.5vw, 5.75rem), 13svh);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  header p {
+    margin: clamp(0.5rem, 2svh, 1.25rem) 0 0;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    line-height: 1.4;
+  }
+  h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+  .email {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    max-width: 100%;
+    font-size: clamp(1.35rem, 4.6vw, 3.5rem);
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.14em;
+  }
+  .email :global(svg) {
+    width: 0.8em;
+    height: 0.8em;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem clamp(1rem, 3vw, 2.5rem);
+    margin: clamp(0.4rem, 2svh, 1.25rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.75rem;
+  }
+  .resume div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+  }
+  @media (max-height: 500px) {
+    .inner {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+    header {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

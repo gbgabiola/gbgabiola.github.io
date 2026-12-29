@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import { unified } from '@astrojs/markdown-remark';
 import remarkGfm from 'remark-gfm';
@@ -7,6 +7,17 @@ import { siteUrl } from './src/config/site-url.ts';
 export default defineConfig({
   site: siteUrl,
   output: 'static',
+  fonts: [
+    {
+      name: 'Archivo',
+      cssVariable: '--font-archivo',
+      provider: fontProviders.fontsource(),
+      weights: ['400 800'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['system-ui', 'sans-serif'],
+    },
+  ],
   vite: { plugins: [tailwindcss()] },
   trailingSlash: 'never',
   build: { format: 'file' },

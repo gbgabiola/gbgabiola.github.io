@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { profile } from '@/content/profile';
 import { projects } from '@/content/projects';
+import { latestPost } from '@/content/posts';
 import photo from '@/assets/images/my-image.jpg';
 import ResumeLink from '@/components/ui/resume-link.astro';
 import ButtonLink from '@/components/ui/button-link.astro';
@@ -14,15 +15,15 @@ import Layout from '@/layouts/Base.astro';
   title="Home"
   description="Portfolio of G, a software engineer and full stack developer working across web interfaces and backend APIs."
 >
-  <div class="viewport-page">
+  <div class={`viewport-page ${styles.cover}`}>
     <section class={styles.hero} aria-labelledby="home-heading">
-      <div>
-        <p class="eyebrow">{profile.specialization}</p>
+      <div class={`field ${styles.words}`}>
         <h1 id="home-heading">
           I’m {profile.nickname}, a {profile.role}.
         </h1>
-        <p class="intro-copy">
-          I build thoughtful web interfaces and reliable APIs.
+        <p class={styles.lead}>
+          {profile.specialization}. I build thoughtful web interfaces and
+          reliable APIs.
         </p>
         <p class={styles.availability}>
           <a href="/contact">Open to part-time work</a>
@@ -34,39 +35,46 @@ import Layout from '@/layouts/Base.astro';
           <ResumeLink />
         </div>
       </div>
-      <Image
-        src={photo}
-        alt={`Portrait of ${profile.nickname}`}
-        width={280}
-        widths={[64, 112, 224, 280, 560]}
-        height={280}
-        sizes="(max-width: 375px) 4rem, (max-width: 720px) clamp(4rem, 13svh, 7rem), (max-height: 600px) 40svh, 280px"
-        loading="eager"
-        fetchpriority="high"
-        class={styles.portrait}
-      />
+      <div class={styles.portrait}>
+        <Image
+          src={photo}
+          alt={`Portrait of ${profile.nickname}`}
+          width={640}
+          widths={[390, 640, 960, 1280]}
+          height={640}
+          sizes="(max-width: 720px) 100vw, 45vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
     </section>
 
-    <section class={styles.projects} aria-labelledby="projects-heading">
-      <h2 id="projects-heading">Selected projects</h2>
-      <ul>
-        {projects.map(({ name, image, href }) => (
-          <li>
-            <a href={href}>
-              <Image
-                src={image}
-                alt=""
-                loading="eager"
-                widths={[80, 160, 340, 680]}
-                sizes="(min-width: 721px) and (min-height: 800px) min(29vw, 340px), 80px"
-              />
-              <span>
-                {name} <span aria-hidden="true">↗</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div class={styles.strip}>
+      <section class={styles.projects} aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Selected projects</h2>
+        <ul>
+          {projects.map(({ name, image, href }) => (
+            <li>
+              <a href={href}>
+                <Image
+                  src={image}
+                  alt=""
+                  loading="eager"
+                  widths={[160, 320]}
+                  sizes="112px"
+                />
+                <span>
+                  {name} <span aria-hidden="true">↗</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section class={styles.latest} aria-labelledby="latest-heading">
+        <h2 id="latest-heading">Latest article</h2>
+        <a href={`/blog/${latestPost.slug}`}>{latestPost.title}</a>
+      </section>
+    </div>
   </div>
 </Layout>

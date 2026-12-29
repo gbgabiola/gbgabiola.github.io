@@ -62,6 +62,10 @@ export const posts: readonly Post[] = entries.map(
   ({ filename, data }) => ({ ...data, slug: filename.slice(0, -3) }) as Post,
 );
 
+export const latestPost = posts.reduce((latest, post) =>
+  post.date > latest.date ? post : latest,
+);
+
 /** Metadata matched by article search: title, summary, tag keys, and tag labels. */
 export function postSearchText(post: Pick<Post, 'title' | 'summary' | 'tags'>) {
   return [
