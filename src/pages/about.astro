@@ -12,53 +12,54 @@ import Layout from '@/layouts/Base.astro';
   title="About"
   description="Explore G’s professional experience and skills in full stack development."
 >
-  <header class="mb-12 flex flex-wrap items-center gap-6">
+  <header class="top">
+    <div class="intro">
+      <h1>About {profile.nickname}</h1>
+      <p>
+        {profile.role} · {profile.specialization}
+      </p>
+      <p>{profile.location}</p>
+    </div>
     <Image
       loading="eager"
       src={photo}
       alt={`Portrait of ${profile.nickname}`}
-      width={120}
-      widths={[120, 240]}
-      sizes="120px"
-      height={120}
-      class="rounded-[0.85rem] border border-solid border-line object-cover"
+      width={176}
+      widths={[96, 176, 352]}
+      sizes="176px"
+      height={176}
     />
-    <div>
-      <h1 class="display-heading mb-3 text-[clamp(2.25rem,6vw,4.5rem)]">
-        About {profile.nickname}
-      </h1>
-      <p class="my-1 text-muted">
-        {profile.role} · {profile.specialization}
-      </p>
-      <p class="my-1 text-muted">{profile.location}</p>
-    </div>
   </header>
-  <section class="mb-14" aria-labelledby="about-heading">
+  <section aria-labelledby="about-heading">
     <h2 id="about-heading">How I work</h2>
-    <p>{profile.summary}</p>
-    <ResumeLink />
+    <div>
+      <p class="summary">{profile.summary}</p>
+      <ResumeLink />
+    </div>
   </section>
-  <section class="mb-14" aria-labelledby="experience-heading">
+  <section aria-labelledby="experience-heading">
     <h2 id="experience-heading">Professional Experience</h2>
-    <ol class="list-none border-0 border-l-2 border-solid border-line py-0 pr-0 pl-6">
+    <ol>
       {experiences.map((experience) => (
-        <li class="mb-8">
+        <li>
           <article>
-            <h3 class="m-0 text-[1.1rem]">{experience.company}</h3>
-            <p class="my-2 text-[0.9rem] text-muted">{experience.info}</p>
+            <div>
+              <h3>{experience.company}</h3>
+              <p class="info">{experience.info}</p>
+            </div>
             <p>{experience.description}</p>
           </article>
         </li>
       ))}
     </ol>
   </section>
-  <section class="mb-14" aria-labelledby="skills-heading">
+  <section aria-labelledby="skills-heading">
     <h2 id="skills-heading">Technical skills</h2>
-    <div class="grid grid-cols-2 gap-5 [@media(max-width:640px)]:grid-cols-1">
+    <div class="skills">
       {skillGroups.map((group) => (
-        <section class="rounded-xl border border-solid border-line bg-surface p-6">
-          <h3 class="m-0 text-[1.1rem]">{group.title}</h3>
-          <ul class="mb-0 pl-5">
+        <section>
+          <h3>{group.title}</h3>
+          <ul>
             {group.items.map((skill) => (
               <li>{skill}</li>
             ))}
@@ -69,10 +70,99 @@ import Layout from '@/layouts/Base.astro';
   </section>
   <section aria-labelledby="interests-heading">
     <h2 id="interests-heading">Beyond the code</h2>
-    <ul>
+    <ul class="interests">
       {interests.map((interest) => (
         <li>{interest}</li>
       ))}
     </ul>
   </section>
 </Layout>
+
+<style>
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .intro h1 {
+    margin-bottom: 0.75rem;
+  }
+  .intro p {
+    margin: 0.1rem 0;
+    color: var(--muted);
+  }
+  .top :global(img) {
+    display: block;
+    width: clamp(6rem, 16vw, 11rem);
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+  :global(main) > section {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .summary {
+    max-width: 44ch;
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+    line-height: 1.45;
+  }
+  ol,
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  ol > li {
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  ol > li:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0.6rem 2.5rem;
+  }
+  article p {
+    margin: 0;
+  }
+  article .info {
+    margin-top: 0.3rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .skills > section {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0.3rem 2.5rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .skills > section:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+  .skills ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1.5rem;
+  }
+  .interests li {
+    max-width: 70ch;
+    padding-block: 0.3rem;
+  }
+  @media (max-width: 720px) {
+    article,
+    .skills > section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

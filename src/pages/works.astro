@@ -9,13 +9,11 @@ import Layout from '@/layouts/Base.astro';
   title="Works"
   description="Explore G’s featured projects, including Caffeinawa, EM Carpentry, and FBCSI."
 >
-  <header class="mb-10">
-    <h1 class="display-heading text-[clamp(2.5rem,7vw,5.5rem)]">
-      Featured projects
-    </h1>
-  </header>
-  <ProjectGrid projects={projects} />
-  <p class="mt-8 mb-0">
+  <h1>Featured projects</h1>
+  <div class="mt-8">
+    <ProjectGrid projects={projects} />
+  </div>
+  <p class="mt-10 mb-0">
     <a href="https://github.com/gbgabiola?tab=repositories">
       See more projects on GitHub <span aria-hidden="true">↗</span>
     </a>

@@ -2,40 +2,88 @@
 import { Image } from 'astro:assets';
 interface Props {
   projects: readonly import('@/content/projects').Project[];
+  headingLevel?: 'h2' | 'h3';
 }
-const { projects } = Astro.props;
+const { projects, headingLevel: Heading = 'h2' } = Astro.props;
 ---
 
-<div class="grid grid-cols-1 gap-5 min-[641px]:grid-cols-2 min-[961px]:grid-cols-3">
+<div class="grid">
   {projects.map((project) => (
-    <article class="flex flex-col overflow-hidden rounded-[0.9rem] border border-solid border-line bg-surface">
+    <article>
       <Image
         src={project.image}
         loading="eager"
         alt=""
-        widths={[340, 640, 960, 1280]}
+        widths={[340, 640, 960]}
         sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 340px"
-        class="block aspect-[8/5] h-auto w-full object-cover object-top"
       />
-      <div class="flex flex-1 flex-col p-5">
-        <h2 class="m-0 mb-3 text-[1.25rem]">{project.name}</h2>
-        <p>{project.summary}</p>
-        <ul class="mt-auto mb-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-[0.9rem]">
-          <li>
-            <a href={project.href} aria-label={`Live site for ${project.name}`}>
-              Live site
-            </a>
-          </li>
-          <li>
-            <a
-              href={project.source}
-              aria-label={`View source for ${project.name}`}
-            >
-              Source
-            </a>
-          </li>
-        </ul>
-      </div>
+      <Heading class="name">{project.name}</Heading>
+      <p>{project.summary}</p>
+      <ul>
+        <li>
+          <a href={project.href} aria-label={`Live site for ${project.name}`}>
+            Live site
+          </a>
+        </li>
+        <li>
+          <a
+            href={project.source}
+            aria-label={`View source for ${project.name}`}
+          >
+            Source
+          </a>
+        </li>
+      </ul>
     </article>
   ))}
 </div>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem clamp(1.25rem, 2.5vw, 2rem);
+  }
+  article {
+    display: flex;
+    flex-direction: column;
+  }
+  article :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .name {
+    margin: 0.9rem 0 0.25rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  p {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  ul {
+    display: flex;
+    gap: 1.25rem;
+    margin: auto 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.95rem;
+  }
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

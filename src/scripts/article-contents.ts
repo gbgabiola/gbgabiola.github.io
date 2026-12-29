@@ -11,7 +11,7 @@ document
     });
     if (!entries.length) return;
 
-    const desktop = window.matchMedia('(min-width: 900px)');
+    const desktop = window.matchMedia('(min-width: 1240px)');
     let active: HTMLAnchorElement | undefined;
     let frame = 0;
     let observer: IntersectionObserver | undefined;

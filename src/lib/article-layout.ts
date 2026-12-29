@@ -74,7 +74,7 @@ export default function articleLayout() {
         : node,
     );
 
-    // Desktop-only sidebar: blog.module.css hides it below 900px by design.
+    // Desktop-only sidebar: blog.module.css hides it below 1240px by design.
     tree.children = [
       {
         type: 'element',

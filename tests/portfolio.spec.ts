@@ -16,7 +16,7 @@ const viewportSizes = [
 ];
 
 for (const viewport of viewportSizes) {
-  test(`Home and Contact fit at ${viewport.width}×${viewport.height}`, async ({
+  test(`Contact fits and Home stays within the width at ${viewport.width}×${viewport.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -31,10 +31,12 @@ for (const viewport of viewportSizes) {
       expect(documentSize.width, `${path} document width`).toBeLessThanOrEqual(
         viewport.width,
       );
-      expect(
-        documentSize.height,
-        `${path} document height`,
-      ).toBeLessThanOrEqual(viewport.height);
+      if (path === '/contact') {
+        expect(
+          documentSize.height,
+          `${path} document height`,
+        ).toBeLessThanOrEqual(viewport.height);
+      }
     }
   });
 }
@@ -81,7 +83,7 @@ test('Contact shows icons and the original account names', async ({ page }) => {
   }
 });
 
-test('header navigation sits beside the theme switch and the brand returns home', async ({
+test('navigation sits in a rail on wide screens and a top bar on small ones', async ({
   page,
 }) => {
   await page.goto('/about');
@@ -93,24 +95,37 @@ test('header navigation sits beside the theme switch and the brand returns home'
   await expect(
     nav.getByRole('link', { name: 'Home', exact: true }),
   ).toHaveCount(0);
-  for (const viewport of [
-    { width: 1280, height: 720 },
-    { width: 320, height: 568 },
-  ]) {
-    await page.setViewportSize(viewport);
-    const [brandBox, navBox, themeBox] = await Promise.all([
-      brand.boundingBox(),
-      nav.boundingBox(),
-      theme.boundingBox(),
-    ]);
-    if (!brandBox || !navBox || !themeBox)
-      throw new Error('Header controls are missing');
-    expect(brandBox.x + brandBox.width).toBeLessThan(navBox.x);
-    expect(navBox.x + navBox.width).toBeLessThan(themeBox.x);
-    expect(
-      Math.abs(navBox.y + navBox.height / 2 - themeBox.y - themeBox.height / 2),
-    ).toBeLessThan(2);
+
+  async function boxes() {
+    const parts = await Promise.all(
+      [brand, nav, theme, page.getByRole('main')].map((part) =>
+        part.boundingBox(),
+      ),
+    );
+    return parts.map((box) => {
+      if (!box) throw new Error('Header controls are missing');
+      return box;
+    });
   }
+
+  for (const height of [720, 540]) {
+    await page.setViewportSize({ width: 1280, height });
+    const [brandBox, navBox, themeBox, mainBox] = await boxes();
+    expect(brandBox.y + brandBox.height).toBeLessThan(navBox.y);
+    expect(navBox.y + navBox.height).toBeLessThan(themeBox.y);
+    expect(themeBox.y + themeBox.height).toBeLessThanOrEqual(height);
+    expect(navBox.x + navBox.width).toBeLessThanOrEqual(mainBox.x + 1);
+  }
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect(brand).toBeInViewport();
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  const [brandBox, navBox, themeBox] = await boxes();
+  expect(brandBox.x + brandBox.width).toBeLessThan(navBox.x);
+  expect(navBox.x + navBox.width).toBeLessThan(themeBox.x);
+  expect(
+    Math.abs(navBox.y + navBox.height / 2 - themeBox.y - themeBox.height / 2),
+  ).toBeLessThan(2);
 
   await brand.click();
   await expect(page).toHaveURL('/');
@@ -371,24 +386,28 @@ test('articles link to the author, headings, and tag archives', async ({
   }
 });
 
-test('portfolio routes pass automated accessibility checks', async ({
-  page,
-}) => {
-  for (const path of [
-    '/',
-    '/about',
-    '/works',
-    '/contact',
-    '/blog',
-    '/blog/' + layoutFixture,
-  ]) {
-    await page.goto(path);
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze();
-    expect(results.violations, path).toEqual([]);
-  }
-});
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`portfolio routes pass automated accessibility checks in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const path of [
+      '/',
+      '/about',
+      '/works',
+      '/contact',
+      '/blog',
+      '/blog/tags',
+      '/blog/' + layoutFixture,
+    ]) {
+      await page.goto(path);
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      expect(results.violations, path).toEqual([]);
+    }
+  });
+}
 
 test('theme follows system changes until overridden', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });

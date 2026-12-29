@@ -23,62 +23,124 @@ import Layout from '@/layouts/Base.astro';
   <div class="viewport-page">
     <header>
       <h1>Let’s build something useful.</h1>
-      <p class="intro-copy">
-        {profile.availability} Tell me what you’re building.
-      </p>
+      <p>{profile.availability} Tell me what you’re building.</p>
     </header>
 
-    <div class="grid grid-cols-2 gap-[clamp(0.75rem,2.5vw,1.5rem)] [@media(max-width:600px)]:grid-cols-1 [@media(max-width:600px)]:gap-2">
-      <section
-        class="rounded-2xl border border-solid border-line bg-surface p-[clamp(0.75rem,2.5vw,1.5rem)] [@media(max-width:600px)]:p-[0.65rem]"
-        aria-labelledby="contact-heading"
-      >
-        <h2
-          class="m-0 mb-[0.55rem] text-[clamp(1.05rem,2vw,1.4rem)] [@media(max-width:600px)]:mb-[0.4rem]"
-          id="contact-heading"
-        >
-          Get in touch
-        </h2>
-        <ul class="m-0 grid list-none gap-[0.35rem] p-0 text-[0.875rem] leading-[1.35] [@media(max-width:600px)]:grid-cols-3 [@media(max-width:600px)]:gap-x-[0.2rem] [@media(max-height:500px)]:gap-y-[0.2rem]">
-          <li class="[@media(max-width:600px)]:col-span-full">
-            <a
-              class="inline-flex items-center gap-2"
-              href={`mailto:${profile.email}`}
-            >
-              <ContactIcon definition={faEnvelope} />
-              {profile.email}
+    <section aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Get in touch</h2>
+      <ul>
+        <li>
+          <span class="label">
+            <ContactIcon definition={faEnvelope} />
+            <span>Email</span>
+          </span>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </li>
+        {profile.socialLinks.map(({ platform, label, username, href }) => (
+          <li>
+            <span class="label">
+              <ContactIcon definition={socialIcons[platform]} />
+              <span>{label}</span>
+            </span>
+            <a href={href} aria-label={`${label}: ${username}`}>
+              {username}
             </a>
           </li>
-          {profile.socialLinks.map(({ platform, label, username, href }) => (
-            <li>
-              <a
-                class="inline-flex items-center gap-2 [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:items-start [@media(max-width:600px)]:gap-[0.15rem] [@media(max-width:600px)]:text-[0.75rem]"
-                href={href}
-                aria-label={`${label}: ${username}`}
-              >
-                <ContactIcon definition={socialIcons[platform]} />
-                {username}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+        ))}
+      </ul>
+    </section>
 
-      <section
-        class="rounded-2xl border border-solid border-line bg-surface p-[clamp(0.75rem,2.5vw,1.5rem)] [@media(max-width:600px)]:p-[0.65rem]"
-        aria-labelledby="resume-heading"
-      >
-        <h2
-          class="m-0 mb-[0.55rem] text-[clamp(1.05rem,2vw,1.4rem)] [@media(max-width:600px)]:mb-[0.4rem]"
-          id="resume-heading"
-        >
-          Experience at a glance
-        </h2>
-        <div class="flex flex-wrap items-center gap-x-[0.8rem] gap-y-[0.35rem]">
-          <ResumeLink />
-          <a href={profile.resume.viewUrl}>View online</a>
-        </div>
-      </section>
-    </div>
+    <section aria-labelledby="resume-heading">
+      <h2 id="resume-heading">Experience at a glance</h2>
+      <div class="resume">
+        <ResumeLink />
+        <a href={profile.resume.viewUrl}>View online</a>
+      </div>
+    </section>
   </div>
 </Layout>
+
+<style>
+  .viewport-page {
+    display: grid;
+    gap: clamp(0.9rem, 5svh, 3rem);
+  }
+  h1 {
+    margin: 0;
+  }
+  header p {
+    margin: clamp(0.4rem, 1.5svh, 0.9rem) 0 0;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    line-height: 1.45;
+  }
+  h2 {
+    margin: 0 0 clamp(0.3rem, 1.5svh, 0.9rem);
+    font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+  }
+  ul {
+    max-width: 44rem;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--border);
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(7rem, 1fr) minmax(0, 3fr);
+    align-items: center;
+    gap: 1rem;
+    padding-block: clamp(0.25rem, 1.4svh, 0.8rem);
+    border-top: 1px solid var(--border);
+  }
+  li a {
+    justify-self: start;
+    font-size: clamp(1rem, 1.7vw, 1.15rem);
+    font-weight: 500;
+  }
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--muted);
+  }
+  .resume {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+  }
+  /* Small phones: icons alone label each account. */
+  @media (max-width: 600px) and (max-height: 700px) {
+    .viewport-page {
+      gap: 0.45rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+    }
+    li {
+      grid-template-columns: 1.25rem minmax(0, 1fr);
+      gap: 0.6rem;
+      padding-block: 0.15rem;
+    }
+    .label span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @media (max-height: 500px) {
+    .viewport-page {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 0.75rem 2rem;
+    }
+    header {
+      grid-column: 1 / -1;
+    }
+    li {
+      padding-block: 0.1rem;
+    }
+  }
+</style>

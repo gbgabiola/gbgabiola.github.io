@@ -1,5 +1,5 @@
 .column {
-  max-width: 44rem;
+  max-width: 54rem;
 }
 
 .intro {
@@ -26,17 +26,35 @@
 }
 
 .posts li {
-  padding: 1rem 0;
+  padding: 1.25rem 0;
   border-top: 1px solid var(--border);
 }
 
+.posts article {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  gap: 0.2rem 1.5rem;
+}
+
+.posts time {
+  padding-top: 0.15rem;
+}
+
 .posts h2 {
-  margin: 0.25rem 0 0.5rem;
-  font-size: 1.4rem;
+  margin: 0 0 0.3rem;
+  font-size: 1.2rem;
+  line-height: 1.3;
 }
 
 .posts p {
   margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .posts article {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .content h2 {
@@ -46,7 +64,7 @@
 .content pre {
   padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: 0.65rem;
+  border-radius: var(--radius);
   background: var(--surface);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -93,7 +111,7 @@
   display: inline-block;
   padding: 0.05rem 0.5rem;
   border: 1px solid var(--border);
-  border-radius: 0.4rem;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -102,29 +120,28 @@
 }
 
 /* The sidebar and its "In this article" contents are intentionally hidden
-   below 900px; mobile readers use the article flow and the back link.
-   The min-width: 900px block below displays them beside the article. */
+   below 1240px, where the rail leaves no room; mobile readers use the article flow and the back link.
+   The min-width: 1240px block below displays them beside the article. */
 :global(.article-sidebar) {
   display: none;
 }
 
 :global(.article-sidebar-title) {
   margin: 0.85rem 0;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 0.925rem;
+  font-weight: 600;
   line-height: 1.4;
 }
 
 :global(.article-contents) {
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.65rem;
-  background: var(--surface);
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.925rem;
 }
 
 :global(.article-contents) h2 {
   margin: 0 0 0.6rem;
-  font-size: 1.125rem;
+  font-size: 1rem;
 }
 
 :global(.article-contents) ul {
@@ -164,12 +181,12 @@
   margin-top: 0;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1240px) {
   .article {
     display: grid;
     grid-template-columns: minmax(0, 44rem) minmax(12rem, 1fr);
     align-items: start;
-    column-gap: clamp(1.5rem, 4vw, 3rem);
+    column-gap: clamp(1.5rem, 3vw, 4rem);
   }
 
   .article > .intro {
@@ -191,11 +208,11 @@
 
   :global(.article-sidebar) {
     position: sticky;
-    top: 6rem;
+    top: 2.5rem;
     display: block;
     grid-column: 2;
     grid-row: 1 / span 2;
-    max-height: calc(100dvh - 7rem);
+    max-height: calc(100dvh - 4rem);
     padding: 0.35rem;
     overflow-y: auto;
   }
