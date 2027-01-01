@@ -19,23 +19,25 @@ What you should do depends on one question: has the commit left your computer? T
 
 ## Step 1: Find Out How Far It Went
 
-List every commit that touched an environment file, in any folder and on any branch:
+Update your copy of the remote branches, then list every commit that touched an environment file, in any folder and on any branch:
 
 ```bash
-git log --all --oneline --name-only -- ':(glob)**/.env*'
+git fetch --all
+git log --all --full-history --oneline --name-only -- ':(glob)**/.env*'
 ```
+
+Keep `--full-history`. Without it, Git can leave out a file that was added and removed on a branch you later merged, even though its contents are still in the history.
 
 Take the oldest commit that contains real secrets and check whether a remote branch includes it. Replace `4645560` with your commit:
 
 ```bash
-git fetch
 git branch -r --contains 4645560
 ```
 
 - **It prints a branch, such as `origin/main`:** the commit was pushed. Go to Step 2.
 - **It prints nothing:** no current remote branch has it. If you're sure you never pushed it, skip to Step 4.
 
-If you aren't sure, for example because you pushed a branch and later deleted it, treat the secrets as exposed.
+This check can't see everything. If you pushed a tag, opened a pull request, or deleted a branch after pushing it, the commit may still be on the server. When you aren't sure, treat the secrets as exposed.
 
 ## Step 2: Replace the Secrets
 
@@ -53,7 +55,7 @@ If someone is already using the secret, revoke it first and accept the downtime.
 
 Some values have side effects. Changing the secret that signs login sessions, for example, usually signs everyone out.
 
-Once the old values stop working, the copy in your history is harmless. GitHub's own advice is that after revoking or rotating a secret, you generally don't need to rewrite history. [Removing sensitive data from a repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
+Once the old values stop working, nobody can use the copy in your history to get in. GitHub's own advice is that after revoking or rotating a secret, you generally don't need to rewrite history. [Removing sensitive data from a repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
 
 ## Step 3: Stop Tracking the File
 
@@ -76,9 +78,7 @@ git add .gitignore
 git commit -m "chore: stop tracking .env"
 ```
 
-`--cached` is the important part. Without it, Git deletes the file from your disk too.
-
-If you used `--assume-unchanged` before, turn it off first with `git update-index --no-assume-unchanged .env`.
+`--cached` is the important part. Without it, Git tries to delete the file from your disk too. If you have more than one environment file, run `git rm --cached` for each one that holds secrets.
 
 If your secrets were pushed, skip Step 4 and continue with Step 5.
 
@@ -100,16 +100,29 @@ This works only if the latest commit is also the one that added the file.
 
 ### The File Is in an Older Commit
 
-Commit or stash any other work first. Then undo your unpushed commits while keeping their changes, and commit again without the file. This example assumes your branch started from `main`:
+Commit or stash any other work first. Then undo your unpushed commits while keeping their changes, and commit again without the file.
+
+If you've pushed this branch before, go back to the last commit you pushed:
+
+```bash
+git reset --soft '@{upstream}'
+```
+
+If you've never pushed it, go back to where it left `main`:
 
 ```bash
 git reset --soft "$(git merge-base HEAD origin/main)"
+```
+
+Then commit again:
+
+```bash
 git rm --cached .env
 git add .gitignore
 git commit -m "feat: describe your changes"
 ```
 
-It combines your unpushed commits into one. To keep them separate, use `git rebase -i` and edit the commit that added the file.
+This combines your unpushed commits into one. To keep them separate, use `git rebase -i` and edit the commit that added the file.
 
 Run the `git log` command from Step 1 again before you push. The file should no longer appear. You can then go straight to Step 6.
 
@@ -118,11 +131,11 @@ Run the `git log` command from Step 1 again before you push. The file should no 
 If you replaced every secret, you can stop here. Rewriting shared history has real costs:
 
 - The commit that added the file and every commit after it get new hashes, and tags that point to them move.
-- Commit and tag signatures are removed.
+- The usual tool, git-filter-repo, removes commit and tag signatures, even from commits made before the leak.
 - Everyone has to clone again or carefully repair their copy. One person who merges old history can bring the file back.
 - Branch rules that block force pushes have to be turned off for a while.
 
-It also doesn't guarantee that the file is gone. I tried it on a test repository, and after the force push I could still read the old `.env` from the remote by using the old commit's hash. GitHub warns about the same thing, and about copies in forks, clones, and pull requests.
+It also doesn't guarantee that the file is gone. In a test repository, the old `.env` could still be read from the remote after the force push by using the old commit's hash. GitHub warns about the same thing, and about copies in forks, clones, and pull requests.
 
 Rewriting makes sense for data you can't replace, such as customer records or other personal information. In that case, coordinate with everyone first, then work in a fresh clone with [git-filter-repo](https://github.com/newren/git-filter-repo) 2.47 or later:
 
@@ -139,6 +152,8 @@ Check the result with the `git log` command from Step 1. The next command replac
 ```bash
 git push --force --mirror origin
 ```
+
+GitHub rejects updates to references that start with `refs/pull/`, so expect errors for those if the repository has pull requests. An error for a branch usually means a rule is still blocking force pushes.
 
 Afterwards, contact GitHub Support if the old commits need to be removed from pull requests and cached pages. Support helps only when replacing the credentials can't solve the problem.
 
@@ -163,7 +178,7 @@ git check-ignore -v .env .env.local
 git ls-files | grep '\.env'
 ```
 
-**Look at what you're committing.** Run `git status` before each commit, especially after `git add .`, which is how most of these files get in.
+**Look at what you're committing.** Run `git status` before each commit, especially after `git add .`, which picks up every file that isn't ignored.
 
 **Don't rely on GitHub to catch it.** Push protection blocks many known token formats, and it's on by default for your pushes to public repositories. A database password you made up doesn't look like a token, so it can still get through. Repositories have their own push protection setting, which is off by default. [About push protection](https://docs.github.com/en/code-security/concepts/secret-security/push-protection)
 
