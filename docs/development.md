@@ -86,5 +86,5 @@ recommended TypeScript and Astro rules.
 | `public/_headers`               | Cloudflare staging headers                                 |
 | `release-please-config.json`    | How release-please versions and tags releases              |
 | `.release-please-manifest.json` | The current released version, updated by release-please    |
-| `.github/dependabot.yml`        | Monthly npm and GitHub Actions update pull requests        |
+| `.github/dependabot.yml`        | npm, GitHub Actions, and security update pull requests     |
 | `.github/workflows/`            | CI, pull request title, release, and production checks     |

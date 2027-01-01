@@ -2,28 +2,26 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
-    target-branch: main
     schedule:
-      interval: monthly
+      interval: weekly
     open-pull-requests-limit: 1
     groups:
       npm-minor-and-patch:
         patterns: ['*']
         update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
+    # Applies to version updates only. Security updates can still be major.
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
-    target-branch: main
     schedule:
       interval: monthly
     open-pull-requests-limit: 1
     groups:
-      actions-minor-and-patch:
+      actions:
         patterns: ['*']
-        update-types: [minor, patch]
-    ignore:
-      - dependency-name: '*'
-        update-types: ['version-update:semver-major']
