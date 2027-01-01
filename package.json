@@ -35,7 +35,7 @@
     "@astrojs/markdown-remark": "7.4.0",
     "@fortawesome/free-brands-svg-icons": "7.3.1",
     "@fortawesome/free-solid-svg-icons": "7.3.1",
-    "astro": "7.5.2",
+    "astro": "7.5.4",
     "gray-matter": "4.0.3",
     "hast-util-to-string": "3.0.1",
     "rehype-slug": "6.0.0",
@@ -44,7 +44,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
@@ -53,8 +53,8 @@
     "prettier-plugin-astro": "1.1.2",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.76.0",
-    "wrangler": "4.173.1"
+    "typescript-eslint": "8.79.0",
+    "wrangler": "4.177.0"
   },
   "overrides": {
     "css-what": "8.1.0",
