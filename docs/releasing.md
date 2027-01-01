@@ -83,9 +83,19 @@ one release and remove it afterwards.
 
 ## Dependencies
 
-Dependabot opens one grouped pull request a month for npm and one for GitHub
-Actions, with minor and patch updates only. Major updates are done by hand in
-their own pull requests. Third-party actions are pinned to a full commit SHA.
+Dependabot opens grouped pull requests:
+
+- **npm, weekly:** minor and patch updates. Major updates are done by hand in
+  their own pull requests.
+- **GitHub Actions, monthly:** all updates, including major ones. Third-party
+  actions are pinned to a full commit SHA.
+- **Security, when an alert has a fix:** npm security updates, which can include
+  major versions. Review those like a major update.
+
+Security updates depend on a repository setting: **Settings**, then **Advanced
+Security**, then **Dependabot security updates**. Dependabot can't fix a
+transitive dependency when its parent package doesn't allow the fixed version;
+use an override for those.
 
 `overrides` in `package.json` raises two packages that `svgo`, an Astro
 dependency, still pins to older major versions with security advisories:
